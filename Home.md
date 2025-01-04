@@ -24,4 +24,4 @@ NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform th
 
 ### Additional Resources/References (categorical):
 Linux Commands: https://github.com/secure-cake/cah/wiki/Linux-Commands<br />
-_more-pending_
+Windows Commands: https://github.com/secure-cake/cah/wiki/Windows-Commands<br />
