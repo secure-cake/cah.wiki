@@ -1,10 +1,14 @@
 # Welcome to the "Clear and Harden" Wiki!
 
 ### Course Resources: 
+Presentations (PDF): https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/cah-presentations.zip <br />
+Lab Guides (PDF): https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/lab-guides.zip <br />
+
 Linux VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-Ubuntu.ova <br />
 Analyst VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
 Target VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
-Supplemental VMs (AD Domain Controller and Member Server): _pending_ <br /> [THESE ARE NOT REQUIRED FOR CLASS]
+
+Supplemental VMs (AD Domain Controller and Member Server): _pending_ [THESE ARE NOT REQUIRED FOR CLASS]<br />
 NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform the following in VMWare Workstation:
 * Go to Edit\Virtual Network Editor
 * Change Settings "button"\Add Network...select "vmnet2"
