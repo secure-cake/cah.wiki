@@ -4,7 +4,13 @@
 Linux VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-Ubuntu.ova <br />
 Analyst VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
 Target VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
-Supplemental VM: _pending_
+Supplemental VMs (AD Domain Controller and Member Server): _pending_ <br /> [THESE ARE NOT REQUIRED FOR CLASS]
+NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform the following in VMWare Workstation:
+* Go to Edit\Virtual Network Editor
+* Change Settings "button"\Add Network...select "vmnet2"
+* Uncheck "Use Local DHCP," and set Subnet IP: 192.168.155.0, Subnet Mask: 255.255.255.0
+* Click "Ok"
+* "Open" OVA's to IMPORT Virtual Machines (links above)
 
 Course Content ZIP: _pending_
 
