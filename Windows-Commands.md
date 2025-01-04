@@ -60,36 +60,48 @@ Update the existing rule to restrict inbound WinRM to a specific address range (
 ***
 
 ## Registry:
-`reg /?
-`reg query /?
-`reg query hkcu\software\microsoft\windows\currentversion\run
-`reg query hkcu\software\microsoft\windows\currentversion\runonce  (may not exist!)
-`reg delete /?
-`reg delete HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run -v “MS Update”
-`reg query "hklm\software\microsoft\windows nt\currentversion\winlogon" -v shell
-`get-itemproperty -path HKLM:\Software\...
-Services:
-`sc /?
-`sc query | more 
-`tasklist /?
-`tasklist /svc 
- `wmic service /?
-`wmic service list full 
-`wmic service where "name like '%spool%'" get name,displayname,state,status,pathname,processid 
-`get-process -pid nnnn		(replace “nnnn” with the process ID from the previous step)
-`stop-process -id nnnn		(note “-id” as opposed to “-pid”)
- >sc qfailure “spooler”		(note “failure actions”)
-`sc stop spooler		(referred to as the “short name,” as opposed to display name)
-`Get-WmiObject win32_service | ?{$_.Name -like '*defend*'} | select name,state,status
-`get-WmiObject win32_service | ?{$_.Name -like '*windef*'} | select *
-`get-wmiobject win32_process | select * | where name -eq "msmpeng.exe" | select name,processid 
-`$startdate= (get-date).adddays(-1);get-winevent -FilterHashtable @{logname= 'system'; id=7042; starttime=$startdate} | fl timecreated,message 
-`Get-WmiObject win32_service | where startname -like "*bsmith" | select name,state,startname 
-To find the details associated with a service utilizing a registry key “service host group,” combine the following three commands, replacing “networkservice” and/or “winrm” with the service you are investigating: 
-`tasklist /svc /fi “services eq winrm”  [svchost.exe –k NetworkService –p]
-`get-itemproperty -path 'HKLM:\software\Microsoft\Windows NT\CurrentVersion\Svchost\' -v NetworkService
-`Get-ItemProperty -path 'HKLM:\system\ControlSet001\Services\*\parameters' | where servicedll | select psparentpath,servicedll | sls "winrm"
-Scheduled Tasks:
+`reg /?`<br />
+`reg query /?`<br />
+`reg query hkcu\software\microsoft\windows\currentversion\run`<br />
+`reg query hkcu\software\microsoft\windows\currentversion\runonce`<br />
+(may not exist!)<br />
+`reg delete /?`<br />
+`reg delete HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run -v “MS Update”`<br />
+`reg query "hklm\software\microsoft\windows nt\currentversion\winlogon" -v shell`<br />
+`get-itemproperty -path HKLM:\Software\...` [tab-complete is your friend!]<br />
+
+***
+
+## Services:
+`sc /?`<br />
+`sc query | more`<br />
+`tasklist /?`<br />
+`tasklist /svc`<br />
+ `wmic service /?`<br />
+`wmic service list full`<br />
+`wmic service where "name like '%spool%'" get name,displayname,state,status,pathname,processid`<br /> 
+`get-process -pid nnnn`<br />
+(replace “nnnn” with the process ID from the previous step)<br />
+`stop-process -id nnnn`<br />
+(note “-id” as opposed to “-pid”)<br />
+`sc qfailure “spooler”`<br />
+(note “failure actions”)<br />
+`sc stop spooler`<br />
+(referred to as the “short name,” as opposed to display name)<br />
+`Get-WmiObject win32_service | ?{$_.Name -like '*defend*'} | select name,state,status`<br />
+`get-WmiObject win32_service | ?{$_.Name -like '*windef*'} | select *`<br />
+`get-wmiobject win32_process | select * | where name -eq "msmpeng.exe" | select name,processid`<br />
+`$startdate= (get-date).adddays(-1);get-winevent -FilterHashtable @{logname= 'system'; id=7042; starttime=$startdate} | fl timecreated,message`<br />
+(look for update service events)<br />
+`Get-WmiObject win32_service | where startname -like "*bsmith" | select name,state,startname`<br /><br />
+To find the details associated with a service utilizing a registry key “service host group,” combine the following three commands, replacing “networkservice” and/or “winrm” with the service you are investigating: <br />
+`tasklist /svc /fi “services eq winrm”  [svchost.exe –k NetworkService –p]`<br />
+`get-itemproperty -path 'HKLM:\software\Microsoft\Windows NT\CurrentVersion\Svchost\' -v NetworkService`<br />
+`Get-ItemProperty -path 'HKLM:\system\ControlSet001\Services\*\parameters' | where servicedll | select psparentpath,servicedll | sls "winrm"`<br />
+
+***
+
+## Scheduled Tasks:
 `schtasks /?
 `schtasks /query /fo list /v | more  
            (query all tasks, format output as “list,” show advanced properties, and paginate the output) 
