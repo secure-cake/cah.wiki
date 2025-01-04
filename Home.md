@@ -8,7 +8,10 @@ Linux VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-Ubuntu.
 Analyst VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
 Target VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
 
-Supplemental VMs (AD Domain Controller and Member Server): _pending_ [THESE ARE NOT REQUIRED FOR CLASS]<br />
+Supplemental VMs (AD Domain Controller and Member Server): <br />
+[THESE ARE NOT REQUIRED FOR CLASS]<br />
+W2K22-DC1 VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/extra/CAH-W2K22-Member.ova<br />
+W2K22-Member VM: 
 NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform the following in VMWare Workstation:
 * Go to Edit\Virtual Network Editor
 * Change Settings "button"\Add Network...select "vmnet2"
