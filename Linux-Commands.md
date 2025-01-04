@@ -1,4 +1,4 @@
-## Linux Shell Commands
+## Shell Commands (Ubuntu/bash)
 ### Networking/SSH: <br />
 `ip -br a`<br />
 (view brief ip address info)<br />
