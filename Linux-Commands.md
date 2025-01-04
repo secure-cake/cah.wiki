@@ -34,26 +34,37 @@
 `sha256sum /home/security/cah/scripts/update.sh`<br />
 (calculate sha256 hash of a file named update.sh)<br />
 `sudo find / -type f -perm /111 -newermt 2024-12-1 ! -newermt 2024-12-20 -exec sha256sum {} \; 2>/dev/null`<br />
-  $sudo find /etc -type f -name *.conf -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null
-  $sudo find /etc -type f -name sshd*	
-  $cat /etc/ssh/sshd_config | more	(view, paginated output)
-  $grep -i port /etc/ssh/sshd_config	(search for “port” case insensitive)
-  $ls -la	/home/security (this shows “all” in “long” format, which includes hidden dirs.)
-  $cat .bashrc
-  $grep firststring /var/some/file.log | grep -i secondstring 
-Combine the next four commands to delete all “.sh” shell script files from the “test” user home dir:
-  $sudo su		(switch user to root; sudo and file-system can be tricky!)
-  #rm /home/test/*.sh	(you can of course delete each file by name as well)
-  #ls -la /home/test	(confirm deletion!)
-  #exit			(return to “security” user context)
+(find all executable files modified within a date range and calculate the sha256 hash for each file)<br />
+`sudo find /etc -type f -name *.conf -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null`<br />
+(find all configuration .conf files in the /etc dir modified between specified dates)<br />
+`sudo find /etc -type f -name sshd*`<br />
+`cat /etc/ssh/sshd_config | more`<br />
+(view contents of the sshd_config file, with paginated output)<br />
+`grep -i port /etc/ssh/sshd_config`<br />
+(search for “port” in the ssh_config file, case insensitive)<br />
+`ls -la	/home/security`<br />
+(shows directory contents, “all” in “long” format, which includes hidden dirs)<br />
+`cat .bashrc`<br />
+(show contents of the hidden file, .bashrc)<br />
+`grep firststring /var/some/file.log | grep -i secondstring`<br />
+(search file.log for a string, case sensitive, then search those lines for a case-insensitive secondstring)<br />
+Run the next four commands in sequence to delete all “.sh” shell script files from the “test” user home dir:<br />
+`sudo su`<br />
+(switch user to root; sudo and file-system can be tricky!)<br />
+`rm /home/test/*.sh`<br />
+(deletes all files ending in .sh in the /home/test dir)<br />
+`ls -la /home/test`<br />
+(confirm deletion!)<br />
+`exit`
+(return to “security” user context)<br />
 
-Combine the next four commands to make an IR working dir, grab hash, view file contents, and copy suspicious file to working dir: 
-  $mkdir /home/security/lab1
-  $sudo sha256sum /home/test/update.sh >> /home/security/lab1/update-sh-sha256.txt
-  $sudo cp /home/test/update.sh /home/security/lab1/
-  $sudo cat /home/test/update.sh
+Combine the next four commands to make an IR working dir, grab hash, view file contents, and copy suspicious file to working dir: <br />
+`mkdir /home/security/lab1`<br />
+`sudo sha256sum /home/test/update.sh >> /home/security/lab1/update-sh-sha256.txt`<br />
+`sudo cp /home/test/update.sh /home/security/lab1/`<br />
+`sudo cat /home/test/update.sh`<br />
 
-Services/Processes:
+### Services/Processes:
   $service --help 
   $service --status-all	(output: “+” = running, “-“ = stopped)
   $sudo ps aux	(show all running processes)
