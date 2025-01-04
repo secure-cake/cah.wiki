@@ -19,4 +19,5 @@ NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform th
 Course Content ZIP: _pending_
 
 ### Additional Resources/References (categorical):
+Linux Commands: https://github.com/secure-cake/cah/wiki/Linux-Commands
 _pending_
