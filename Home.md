@@ -3,6 +3,7 @@
 ### Course Resources: 
 Presentations (PDF): https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/cah-presentations.zip <br />
 Lab Guides (PDF): https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/lab-guides.zip <br />
+Command Cheat Sheets (PDF): https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/cheatsheets.zip<br />
 
 Linux VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-Ubuntu.ova <br />
 Analyst VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev1.ova <br />
@@ -22,5 +23,5 @@ NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform th
 ***
 
 ### Additional Resources/References (categorical):
-Linux Commands: https://github.com/secure-cake/cah/wiki/Linux-Commands
-_pending_
+Linux Commands: https://github.com/secure-cake/cah/wiki/Linux-Commands<br />
+_more-pending_
