@@ -102,70 +102,103 @@ To find the details associated with a service utilizing a registry key “servic
 ***
 
 ## Scheduled Tasks:
-`schtasks /?
-`schtasks /query /fo list /v | more  
-           (query all tasks, format output as “list,” show advanced properties, and paginate the output) 
-`get-scheduledtask | where state -eq running 	(show all “running” tasks)
-`get-scheduledtask | where taskname -like “*edge*” (fine “edge” related tasks)
-`export-scheduledtask -taskname microsoftedgeupdatetaskmachineua 
-`get-scheduledtask | where taskpath -notlike “*Microsoft*”
-`export-scheduledtask -taskname “google chrome updater” 
-`gci c:\windows\system32\tasks
-`del c:\windows\system32\tasks\google… (tab-completion is your friend!)
-`unregister-scheduledtask -taskname “google chrome updater” -confirm:$false
-Combine the next two commands to find all tasks for a specific user (“bsmith”) and unregister them:
-`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith" 
-`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith" | select taskname | Unregister-ScheduledTask 
+`schtasks /?`<br />
+`schtasks /query /fo list /v | more`<br /> 
+(query all tasks, format output as “list,” show advanced properties, and paginate the output)<br /> 
+`get-scheduledtask | where state -eq running`<br />
+(show all “running” tasks)<br />
+`get-scheduledtask | where taskname -like “*edge*”`<br />
+(find “edge” related tasks)<br />
+`export-scheduledtask -taskname microsoftedgeupdatetaskmachineua`<br /> 
+`get-scheduledtask | where taskpath -notlike “*Microsoft*”`<br />
+`export-scheduledtask -taskname “google chrome updater”`<br />
+(show details of a task named google chrome updater)<br />
+`gci c:\windows\system32\tasks`<br />
+(show the xml files on disk for scheduled tasks)<br />
+`del c:\windows\system32\tasks\google…` (tab-completion is your friend!)<br />
+(delete a task xml file)<br />
+`unregister-scheduledtask -taskname “google chrome updater” -confirm:$false`<br />
+(remove a scheduled task)<br /><br />
+Combine the next two commands to find all tasks for a specific user (“bsmith”) and unregister them:<br />
+`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith"`<br />
+`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith" | select taskname | Unregister-ScheduledTask`<br />
+(view all tasks for a specific user, then remove those tasks)<br /> 
 
-Event Logs:
-`get-winevent -listlog *	(lists all available event log sources)
-`get-winevent -listlog * | where logname -like “*Sysmon*”	(do we have Sysmon logs?)  
-`get-winevent -FilterHashtable @{logname= 'security'; id=4625 | fl timecreated,message} | more
-  (search the Security log for event ID 4625, show time created and message, paginate output)
-`get-winevent -FilterHashtable @{logname= 'security'; id=4625} | measure   (count entries)
-`get-winevent -FilterHashtable @{logname='security';id=4625} | where {$_.properties[5].value -eq "Administrator"} | select timecreated,id | measure
-`get-winevent -FilterHashtable @{logname='security';id=4624} | where {$_.properties[5].value -eq "Administrator" -and $_.Properties[8].Value -eq 2} | select timecreated,id | measure
-Firewall:
-`netsh ?	
-`netsh advfirewall ?
-`netsh advfirewall show currentprofile
-    (if the currentprofile were “Off,” you could enable via the command below)
-`netsh advfirewall set currentprofile on   (IRL, be careful enabling this without first confirming access!)
-`netsh advfirewall firewall show rule name=all
-`get-netconnectionprofile
-`get-netfirewallprofile -profile private
-`set-netfirewallprofile -profile private -enabled true
-`get-netfirewallrule | where {$_.direction -eq “outbound” -and $_.action -eq “allow”}
-`Get-NetFirewallPortFilter | where localport -eq 445 | get-netfirewallrule
-`new-netfirewallrule -displayname "Block outbound TCP 444" -direction outbound -protocol TCP -RemotePort 444 -action block
-`test-netconnection -p 444 portquiz.net	(should now fail!)
-User Accounts:
-`net user ?
-`net user
-`net localgroup administrators
-`net user administrator
-`query /?
-`query user /?
-`query user			(you can abbreviate this and use “quser”)
-`query session
-`net sessions			(this is particularly useful for seeing active SMB sessions)
-`get-localuser -name administrator
-`net user username password	(reset user password) 
-`restart-computer -force
-Combine the next two commands to log off a user by session #:  
-`quser		(non-PowerShell commands to show user sessions; pass “session #” to next command)
-`logoff 2	(you can re-run the previous command to confirm)
-  
+***
 
-Processes:
-`tasklist /v /fi “username eq bsmith”	(tasklist is cmd but simple and has built-in filtering for a “username”)
-`get-wmiobject win32_process | select name,executablepath,processid,parentprocessid,commandline
-`get-wmiobject win32_process | where processid -eq nnnn | select name,executablepath,processid,parentprocessid,commandline 
-`get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'
-Combine the next three commands to find processes for a specific user (“bsmith”), stop them, then confirm they are no longer running: 
-`get-process -includeusername | where username -like “*bsmith”	(verify selection)
-`get-process -includeusername | where username -like “*bsmith” | stop-process -force 
-`get-process -includeusername | where username -like “*bsmith”	 (confirm success)
+## Event Logs:
+`get-winevent -listlog *`<br />
+(lists all available event log sources)<br />
+`get-winevent -listlog * | where logname -like “*Sysmon*”`
+(do we have Sysmon logs?)<br />  
+`get-winevent -FilterHashtable @{logname= 'security'; id=4625 | fl timecreated,message} | more`<br />
+(search the Security log for event ID 4625, show time created and message, paginate output)<br />
+`get-winevent -FilterHashtable @{logname= 'security'; id=4625} | measure`<br />
+(count entries)<br />
+`get-winevent -FilterHashtable @{logname='security';id=4625} | where {$_.properties[5].value -eq "Administrator"} | select timecreated,id | measure`<br />
+`get-winevent -FilterHashtable @{logname='security';id=4624} | where {$_.properties[5].value -eq "Administrator" -and $_.Properties[8].Value -eq 2} | select timecreated,id | measure`<br />
+
+***
+
+## Firewall:
+`netsh ?`<br />	
+`netsh advfirewall ?`<br />
+`netsh advfirewall show currentprofile`<br />
+(if the currentprofile were “Off,” you could enable via the command below)<br />
+`netsh advfirewall set currentprofile on`<br />
+(be careful enabling this without first confirming access!)<br />
+`netsh advfirewall firewall show rule name=all`<br />
+`get-netconnectionprofile`<br />
+`get-netfirewallprofile -profile private`<br />
+`set-netfirewallprofile -profile private -enabled true`<br />
+`get-netfirewallrule | where {$_.direction -eq “outbound” -and $_.action -eq “allow”}`<br />
+(show all outbound allow rules for all profiles)<br />
+`Get-NetFirewallPortFilter | where localport -eq 445 | get-netfirewallrule`<br />
+(show all rules where localport is 445)<br />
+`new-netfirewallrule -displayname "Block outbound TCP 444" -direction outbound -protocol TCP -RemotePort 444 -action block`<br />
+(make a rule to block outbound TCP 444 for all profiles)<br />
+`test-netconnection -p 444 portquiz.net`<br />
+(test rule blocking outbound TCP 444...should now fail!)<br />
+
+***
+
+## User Accounts:
+`net user ?`<br />
+`net user`<br />
+`net localgroup administrators`<br />
+`net user administrator`<br />
+`query /?`<br />
+`query user /?`<br />
+`query user`<br />
+(you can abbreviate this and use “quser”)
+`query session`<br />
+`net sessions`<br />
+(this is particularly useful for seeing active SMB sessions)<br />
+`get-localuser -name administrator`<br />
+`net user username password`<br />
+(reset user password) <br />
+`restart-computer -force`<br /><br />
+Combine the next two commands to log off a user by session #:  <br />
+`quser`<br />
+(non-PowerShell commands to show user sessions; pass “session #” to next command)<br />
+`logoff 2`<br />
+(you can re-run the previous command to confirm)<br />
+
+***
+
+## Processes:
+`tasklist /v /fi “username eq bsmith”`<br />
+(tasklist is cmd but simple and has built-in filtering for a “username”)<br />
+`get-wmiobject win32_process | select name,executablepath,processid,parentprocessid,commandline1<br />
+`get-wmiobject win32_process | where processid -eq nnnn | select name,executablepath,processid,parentprocessid,commandline`<br />
+`get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'`<br /><br />
+Combine the next three commands to find processes for a specific user (“bsmith”), stop them, then confirm they are no longer running: <br />
+`get-process -includeusername | where username -like “*bsmith”`
+(verify selection)<br />
+`get-process -includeusername | where username -like “*bsmith” | stop-process -force`<br />
+(stop all processes running in the context of the bsmith account)<br />
+`get-process -includeusername | where username -like “*bsmith”`<br />
+(confirm success)<br />
 
 File System:
 `gci C:\users\bsmith\appdata\path-to-your-suspicious-file\your-file-name-here.ps1 | select mode,lastwritetime,creationtime,lastaccesstime,length,fullname,name
