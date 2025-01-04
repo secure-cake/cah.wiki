@@ -11,15 +11,15 @@ Target VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-
 Supplemental VMs (AD Domain Controller and Member Server): <br />
 [THESE ARE NOT REQUIRED FOR CLASS]<br />
 W2K22-DC1 VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/extra/CAH-W2K22-Member.ova<br />
-W2K22-Member VM: 
-NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform the following in VMWare Workstation:
+W2K22-Member VM: https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/extra/CAH-W2K22-DC1.ova<br />
+NOTE: DC1 and Member need to be on a preconfigured/designated subnet. Perform the following in VMWare Workstation:<br />
 * Go to Edit\Virtual Network Editor
 * Change Settings "button"\Add Network...select "vmnet2"
 * Uncheck "Use Local DHCP," and set Subnet IP: 192.168.155.0, Subnet Mask: 255.255.255.0
 * Click "Ok"
 * "Open" OVA's to IMPORT Virtual Machines (links above)
 
-Course Content ZIP: _pending_
+***
 
 ### Additional Resources/References (categorical):
 Linux Commands: https://github.com/secure-cake/cah/wiki/Linux-Commands
