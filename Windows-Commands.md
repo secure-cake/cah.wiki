@@ -15,7 +15,7 @@
 `invoke-command -computername 192.168.x.x -scriptblock {hostname}`
 (invoke a simple powershell "hostname" test command against 192.168.x.x)<br />
 `invoke-command -computername 192.168.x.x -ScriptBlock {hostname; get-process | where name -like "*spool*" | select name,id,pscomputername}`<br />
-(combine multiple commands via “;” separator)<br />
+(combine multiple commands via “;” separator)<br /><br />
 Combine the next five commands to build a server list, populate the $servers variable, then execute a command against all systems in the list:<br /> 
 `echo 192.168.x.x >> serverlist.txt`<br />
 `echo 192.168.y.y >> serverlist.txt`<br />
@@ -25,34 +25,34 @@ Combine the next five commands to build a server list, populate the $servers var
 `$servers = get-content .\serverlist.txt`<br />
 (populate $servers variable from text file)<br />
 `invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | select name,id,pscomputername}`<br />
-(get processes with "spool" in the name from all servers in your list of servers)<br />
+(get processes with "spool" in the name from all servers in your list of servers)<br /><br />
 Continuing from the last five commands, using the same variable, we can “kill” the “spool” process:<br />
-`invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | stop-process -force -passthru}`<br />
+`invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | stop-process -force -passthru}`<br /><br />
 Similar to the last sets of commands, we can use the same logic to find a suspicious file, then delete the file from all servers in our list:<br /> 
 `$servers = get-content serverlist.txt`<br />
 `invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.log}`<br />
 `invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter silconfig.log | Remove-Item -Force}`<br />
 `invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.log}`<br />
-(confirm deletion)<br />
+(confirm deletion)<br /><br />
 Similar to the last sets of commands, we can use the same logic to check status of the firewall, then add a firewall rule on all of the servers in our list: <br />
 `$servers = get-content serverlist.txt`<br />
 `invoke-command -computername $servers -ScriptBlock {Get-NetFirewallProfile | select name,enabled}`
 (confirm firewall status)<br />
-`invoke-command -computername $servers -scriptblock {New-NetFirewallRule -Name "Deny UDP 5566 Outbound" -DisplayName "Deny UDP 5566 Outbound" -Protocol UDP -RemotePort 5566 -Direction Outbound -Action Block}`<br />
+`invoke-command -computername $servers -scriptblock {New-NetFirewallRule -Name "Deny UDP 5566 Outbound" -DisplayName "Deny UDP 5566 Outbound" -Protocol UDP -RemotePort 5566 -Direction Outbound -Action Block}`<br /><br />
 Similar to the last sets of commands, change hosts file “DNS” entry for “boattrader.net” on a list of servers: <br />
  `$servers = get-content serverlist.txt	`<br />
-`invoke-command -computername $servers -scriptblock {$hostfile="c:\windows\system32\drivers\etc\hosts"; try { "127.0.0.1   boattrader.net" | Add-Content $hostfile -Erroraction Stop -passthru} catch {$error[0]}}`<br /> 
+`invoke-command -computername $servers -scriptblock {$hostfile="c:\windows\system32\drivers\etc\hosts"; try { "127.0.0.1   boattrader.net" | Add-Content $hostfile -Erroraction Stop -passthru} catch {$error[0]}}`<br /><br /> 
 Add a firewall rule on a single host to block WSMan HTTP port from an IP address, then remove that same rule:<br /> 
 `invoke-command -computername 192.168.x.x -scriptblock {New-NetFirewallRule -Name "Deny 5985 Inbound from .XX" -DisplayName "Deny 5985 Inbound from .XX" -Protocol TCP -LocalPort 5985 -Direction Inbound -RemoteAddress 192.168.x.NN -Action Block}`<br /> 
 `invoke-command -computername 1921.68.x.x -scriptblock {Remove-NetFirewallRule -Name "Deny 5985 Inbound from .XX"}`<br />
 (remove the rule you just created)<br /> 
 Options for defining “remote address” ranges for the preceding firewall commands: <br />
   -RemoteAddress 192.168.68.1-192.168.68.10		(range of addresses)<br />
-  -RemoteAddress 192.168.68.128/25  			(subnet)<br />
+  -RemoteAddress 192.168.68.128/25  			(subnet)<br /><br />
 Lookup the existing firewall rules related to WinRM: <br />
-`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -displayName "windows remote management (http-in)"}`<br /> 
+`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -displayName "windows remote management (http-in)"}`<br /><br /> 
 Check current address filters for the “Domain/Private” WinRM profile rule:<br />
-`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter}`<br /> 
+`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter}`<br /><br /> 
 Update the existing rule to restrict inbound WinRM to a specific address range (don’t lock yourself out!):<br />
 `invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress 192.168.68.1-192.168.68.10}`<br />
 
