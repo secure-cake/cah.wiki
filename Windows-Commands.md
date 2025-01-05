@@ -200,23 +200,38 @@ Combine the next three commands to find processes for a specific user (“bsmith
 `get-process -includeusername | where username -like “*bsmith”`<br />
 (confirm success)<br />
 
-File System:
-`gci C:\users\bsmith\appdata\path-to-your-suspicious-file\your-file-name-here.ps1 | select mode,lastwritetime,creationtime,lastaccesstime,length,fullname,name
-`type c:\path\to\your\suspicious\file\random-name.ps1
-`get-filehash -algorithm sha256 c:\path\to\your\suspicious\file\random-name.ps1
-Combine the next three commands to search “writable” dirs for a specific user (change “bsmith” to your target user), to populate the $directories variable, then to search those directories for “.ps1” and “.exe” files created in the last “1” days (change ‘.adddays(-N)’ as needed): 
-`Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}	 (find “writable” dir, change “bsmith” to target user)
->$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}
-Now, we’ll search those directories for “exe” files and “ps1” files created in the last day: 
-`Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1","*.exe") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)} | select directory,name  
-Combine the next five commands to populate the $directories variable with all “writable” dirs for a specific user (“bsmith”), search for all “.ps1” files in those directories, populate a list (txt file) with the full paths and filenames, review the list for accuracy, then delete those files, and finally confirm they are gone:
-`$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}
-`(Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname | out-file files-to-delete.txt
-`type files-to-delete.txt
-`get-content .\files-to-delete.txt | remove-item -force
-`(Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname
-Network:
-`netstat -naob
-`netstat -naob | findstr /i “443”
-`(Get-NetTCPConnection | where {($_.state -eq "ESTABLISHED") -or ($_.state -eq "TimeWait") -or ($_.state -eq "SynSent") -and ($_.RemoteAddress -notlike "192.168.*") -and ($_.RemoteAddress -notlike "172.*") -and ($_.RemoteAddress -notlike "10.*") -and ($_.RemoteAddress -notlike "127.*")}).remoteaddress 
+***
 
+## File System:
+`gci C:\users\bsmith\appdata\path-to-your-suspicious-file\your-file-name-here.ps1 | select mode,lastwritetime,creationtime,lastaccesstime,length,fullname,name`<br />
+(get details regarding a suspicious file)<br />
+`type c:\path\to\your\suspicious\file\random-name.ps1`<br />
+(view contents of a suspicious file)<br />
+`get-filehash -algorithm sha256 c:\path\to\your\suspicious\file\random-name.ps1`<br />
+(get the sha256 hash value of a suspicious files)<br /><br />
+Combine the next three commands to search “writable” dirs for a specific user (change “bsmith” to your target user), to populate the $directories variable, then to search those directories for “.ps1” and “.exe” files created in the last “1” days (change ‘.adddays(-N)’ as needed):<br /> 
+`Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}`<br />
+`$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}`<br />
+Now, we’ll search those directories for “exe” files and “ps1” files created in the last day:<br /> 
+`Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1","*.exe") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)} | select directory,name`<br /><br />  
+Combine the next five commands to populate the $directories variable with all “writable” dirs for a specific user (“bsmith”), search for all “.ps1” files in those directories, populate a list (txt file) with the full paths and filenames, review the list for accuracy, then delete those files, and finally confirm they are gone:<br />
+`$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}`<br />
+`(Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname | out-file files-to-delete.txt`<br />
+`type files-to-delete.txt`<br />
+(confirm file selection before deleting)<br />
+`get-content .\files-to-delete.txt | remove-item -force`<br />
+`(Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname`<br />
+(confirm deletion was successful)<br />
+
+***
+
+## Network:
+`netstat -naob`<br />
+`netstat -naob | findstr /i “443”`<br />
+(look for network sockets using port 443)<br />
+`(Get-NetTCPConnection | where {($_.state -eq "ESTABLISHED") -or ($_.state -eq "TimeWait") -or ($_.state -eq "SynSent") -and ($_.RemoteAddress -notlike "192.168.*") -and ($_.RemoteAddress -notlike "172.*") -and ($_.RemoteAddress -notlike "10.*") -and ($_.RemoteAddress -notlike "127.*")}).remoteaddress`<br />
+(search for all established connections, excluding common 'private' IP address ranges...looking for "external" connections)<br /> 
+
+
+***
+## WORK-IN-PROGRESS - Stay Tuned!
