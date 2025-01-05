@@ -6,7 +6,7 @@
 [Command Cheat Sheets (PDF)](https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/cheatsheets.zip)<br />
 
 [Linux VM (OVA)](https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-Ubuntu.ova) <br />
-[W2K22 Analyst VM (OVA)](https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev2.ova <br />
+[W2K22 Analyst VM (OVA)](https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Analyst-Rev2.ova) <br />
 [Target VM (OVA)](https://securecake.nyc3.cdn.digitaloceanspaces.com/cah/vms/CAH-W2K22-Target-Rev2.ova) <br />
 
 Supplemental VMs (AD Domain Controller and Member Server): <br />
