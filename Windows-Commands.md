@@ -183,6 +183,10 @@ Combine the next two commands to log off a user by session #:  <br />
 (non-PowerShell commands to show user sessions; pass “session #” to next command)<br />
 `logoff 2`<br />
 (you can re-run the previous command to confirm)<br />
+Combine the following two commands to enumerate logon sessions for a user on multiple systems. The first command queries Active Directory for a list of servers, populating the variable. The second command runs on each server in the list, querying user sessions and returning hostname:<br />
+`$servers = (get-adcomputer –filter *).name` <br />
+`invoke-command –computername $servers –scriptblock {quser;hostname} >> logged-in.txt` <br />
+
 
 ***
 
@@ -222,6 +226,9 @@ Combine the next five commands to populate the $directories variable with all �
 `get-content .\files-to-delete.txt | remove-item -force`<br />
 `(Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname`<br />
 (confirm deletion was successful)<br />
+Use the following command to remotely search a file path for a specific file extension, or multiple extensions (add an entry after "*.ps1," separated by a comma and in double quotes). Adjust the path to meet your requirements and remember the cost of a query! Be as specific in your path as possible:<br />
+`invoke-command -computername util1 -scriptblock {gci -path "c:\users\administrator\" -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | select directory,name} `<br />
+
 
 ***
 
