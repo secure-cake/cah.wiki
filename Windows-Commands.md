@@ -1,60 +1,120 @@
+What IOCs are you looking for? Start with a category (e.g. "Running Process" or "Scheduled Tasks"), then review suggested Commands below!
+
 # Windows Commands - Windows PowerShell & Misc CMD
+
+_NOTE: "Ctrl + L" = Clear the Screen!_<br />
+
 ## WSMan/PowerShell Remoting:
-`enter-pssession -computername 192.168.x.x`<br />
-(start interactive session with 192.168.x.x)<br />
-`exit-pssession`<br />
-(stop interactive session)<br />
-`test-netconnection 192.168.x.x -port 5985`<br />
-(test connectivity from 192.168.x.x to tcp port 5985, default WS-Man HTTP port)<br />
-`test-wsman -computername 192.168.x.x`<br />
-(test ws-man to 192.168.x.x)<br />
-`set-item wsman:\localhost\client\trustedhosts -value ‘192.168.x.x’ -Concatenate`<br />
-(add 192.168.x.x to local trustedhosts)<br />
-`winrs -r:192.168.x.x hostname`<br />
-(use winrs to execute the hostname command against 192.168.x.x)<br />
-`invoke-command -computername 192.168.x.x -scriptblock {hostname}`
-(invoke a simple powershell "hostname" test command against 192.168.x.x)<br />
-`invoke-command -computername 192.168.x.x -ScriptBlock {hostname; get-process | where name -like "*spool*" | select name,id,pscomputername}`<br />
-(combine multiple commands via “;” separator)<br /><br />
-Combine the next five commands to build a server list, populate the $servers variable, then execute a command against all systems in the list:<br /> 
-`echo 192.168.x.x >> serverlist.txt`<br />
-`echo 192.168.y.y >> serverlist.txt`<br />
-(“>>” appends string to text file)<br />
-`type serverlist.txt`<br />
-(verify server list contents)<br />
-`$servers = get-content .\serverlist.txt`<br />
-(populate $servers variable from text file)<br />
-`invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | select name,id,pscomputername}`<br />
-(get processes with "spool" in the name from all servers in your list of servers)<br /><br />
-Continuing from the last five commands, using the same variable, we can “kill” the “spool” process:<br />
-`invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | stop-process -force -passthru}`<br /><br />
-Similar to the last sets of commands, we can use the same logic to find a suspicious file, then delete the file from all servers in our list:<br /> 
-`$servers = get-content serverlist.txt`<br />
-`invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.log}`<br />
-`invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter silconfig.log | Remove-Item -Force}`<br />
-`invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.log}`<br />
-(confirm deletion)<br /><br />
-Similar to the last sets of commands, we can use the same logic to check status of the firewall, then add a firewall rule on all of the servers in our list: <br />
-`$servers = get-content serverlist.txt`<br />
-`invoke-command -computername $servers -ScriptBlock {Get-NetFirewallProfile | select name,enabled}`
-(confirm firewall status)<br />
-`invoke-command -computername $servers -scriptblock {New-NetFirewallRule -Name "Deny UDP 5566 Outbound" -DisplayName "Deny UDP 5566 Outbound" -Protocol UDP -RemotePort 5566 -Direction Outbound -Action Block}`<br /><br />
-Similar to the last sets of commands, change hosts file “DNS” entry for “boattrader.net” on a list of servers: <br />
- `$servers = get-content serverlist.txt	`<br />
-`invoke-command -computername $servers -scriptblock {$hostfile="c:\windows\system32\drivers\etc\hosts"; try { "127.0.0.1   boattrader.net" | Add-Content $hostfile -Erroraction Stop -passthru} catch {$error[0]}}`<br /><br /> 
-Add a firewall rule on a single host to block WSMan HTTP port from an IP address, then remove that same rule:<br /> 
-`invoke-command -computername 192.168.x.x -scriptblock {New-NetFirewallRule -Name "Deny 5985 Inbound from .XX" -DisplayName "Deny 5985 Inbound from .XX" -Protocol TCP -LocalPort 5985 -Direction Inbound -RemoteAddress 192.168.x.NN -Action Block}`<br /> 
-`invoke-command -computername 1921.68.x.x -scriptblock {Remove-NetFirewallRule -Name "Deny 5985 Inbound from .XX"}`<br />
-(remove the rule you just created)<br /> 
+Test to see if WSMan/Remoting is enabled (default HTTP port = 5985):
+```
+test-netconnection 192.168.x.x -port 5985
+```
+Test WSMan specifically to HOST 192.168.x.x (you may need to use HOSTNAME not IP): 
+```
+test-wsman -computername 192.168.x.x
+```
+If you need to, you can add "192.168.x.x" to WSMan Trusted Hosts:
+```
+set-item wsman:\localhost\client\trustedhosts -value ‘192.168.x.x’ -Concatenate
+```
+Use WinRS to execute the "hostname" command against 192.168.x.x:
+```
+winrs -r:192.168.x.x hostname
+```
+Start an interactive PowerShell Remoting session:
+```
+enter-pssession -computername 192.168.x.x
+```
+Exit an interactive PowerShell Remoting session:
+```
+exit-pssession
+```
+Example of running a single ("hostname") command on a remote host:
+```
+invoke-command -computername 192.168.x.x -scriptblock {hostname}
+```
+Example of running multiple commands against a single remote host (hostname, get-process), then finding a specific process-name string:
+```
+invoke-command -computername 192.168.x.x -ScriptBlock {hostname; get-process | where name -like "*spool*" | select name,id,pscomputername}
+```
+Combine the next five commands to build a server list, populate the $servers variable, then execute a command against all servers in the list
+NOTE: ">>" = append the text file; repeat for each Server entry; use "type" to verify your list before command execution; populate the $servers variable with the contents of your "servelist"; then execute your remote command to find any running process name containing "spool"!
+```
+echo 192.168.x.x >> serverlist.txt
+```
+```
+echo 192.168.y.y >> serverlist.txt
+```
+```
+type serverlist.txt
+```
+```
+$servers = get-content .\serverlist.txt
+```
+```
+invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | select name,id,pscomputername}
+```
+Continuing from the last five commands, using the same variable, we can “kill” the “spool” process:
+```
+invoke-command -computername $servers -scriptblock {get-process | where name -like “*spool*” | stop-process -force -passthru}
+```
+Similar to the last sets of commands, we can use the same logic to find a suspicious file ("evil.ps1"), then delete the file from all servers in our list:
+``` 
+$servers = get-content serverlist.txt
+```
+The next command just allows us to check all "*.ps1" files in the temp dir: 
+```
+invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.ps1}
+```
+We can target the filename specifically and force deletion: 
+```
+invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter evil.ps1 | Remove-Item -Force}
+```
+Did it work?:
+```
+invoke-command -computername $servers -ScriptBlock {get-childitem -path c:\windows\temp\ -filter *.ps1}
+```
+Similar to the last sets of commands, we can use the same logic to check status of the firewall, then add a firewall rule on all of the servers in our list: 
+```
+$servers = get-content serverlist.txt
+```
+Check current firewall status (all profiles that are "enabled"):
+```
+invoke-command -computername $servers -ScriptBlock {Get-NetFirewallProfile | select name,enabled}
+```
+Create a new rule to deny outbound UDP 5566:
+```
+invoke-command -computername $servers -scriptblock {New-NetFirewallRule -Name "Deny UDP 5566 Outbound" -DisplayName "Deny UDP 5566 Outbound" -Protocol UDP -RemotePort 5566 -Direction Outbound -Action Block}
+```
+Similar to the last sets of commands, change hosts file “DNS” entry for “evil.com” on a list of servers to "localhost": 
+```
+$servers = get-content serverlist.txt
+```
+```
+invoke-command -computername $servers -scriptblock {$hostfile="c:\windows\system32\drivers\etc\hosts"; try { "127.0.0.1   evil.com" | Add-Content $hostfile -Erroraction Stop -passthru} catch {$error[0]}}
+```
+Add a firewall rule on a single host to block WSMan HTTP port from an IP address, then remove that same rule (important to know how to do!):
+``` 
+invoke-command -computername 192.168.x.x -scriptblock {New-NetFirewallRule -Name "Deny 5985 Inbound from .XX" -DisplayName "Deny 5985 Inbound from .XX" -Protocol TCP -LocalPort 5985 -Direction Inbound -RemoteAddress 192.168.x.NN -Action Block}
+``` 
+```
+invoke-command -computername 1921.68.x.x -scriptblock {Remove-NetFirewallRule -Name "Deny 5985 Inbound from .XX"}
+```
 Options for defining “remote address” ranges for the preceding firewall commands: <br />
   -RemoteAddress 192.168.68.1-192.168.68.10		(range of addresses)<br />
   -RemoteAddress 192.168.68.128/25  			(subnet)<br /><br />
-Lookup the existing firewall rules related to WinRM: <br />
-`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -displayName "windows remote management (http-in)"}`<br /><br /> 
-Check current address filters for the “Domain/Private” WinRM profile rule:<br />
-`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter}`<br /><br /> 
-Update the existing rule to restrict inbound WinRM to a specific address range (don’t lock yourself out!):<br />
-`invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress 192.168.68.1-192.168.68.10}`<br />
+Lookup the existing firewall rules related to WinRM:
+```
+invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -displayName "windows remote management (http-in)"}
+```
+Check current address filters for the “Domain/Private” WinRM profile rule:
+```
+invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter}
+```
+Update the existing rule to restrict inbound WinRM to a specific address range (don’t lock yourself out!):
+```
+invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name "winrm-http-in-tcp" | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress 192.168.68.1-192.168.68.10}
+```
 
 
 ***
