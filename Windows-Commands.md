@@ -119,70 +119,161 @@ invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name
 
 ***
 
-## Registry:
-`reg /?`<br />
-`reg query /?`<br />
-`reg query hkcu\software\microsoft\windows\currentversion\run`<br />
-`reg query hkcu\software\microsoft\windows\currentversion\runonce`<br />
-(may not exist!)<br />
-`reg delete /?`<br />
-`reg delete HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run -v “MS Update”`<br />
-`reg query "hklm\software\microsoft\windows nt\currentversion\winlogon" -v shell`<br />
-`get-itemproperty -path HKLM:\Software\...` [tab-complete is your friend!]<br />
+## Windows Registry (reg commands):
+Get Help:
+```
+reg /?
+```
+```
+reg query /?
+```
+Check the "run" key:
+```
+reg query hkcu\software\microsoft\windows\currentversion\run
+```
+Check the "run once" key (often empty, after "running once"):
+```
+reg query hkcu\software\microsoft\windows\currentversion\runonce
+```
+Get help with "delete," then delete a specific Run Key:
+```
+reg delete /?
+```
+```
+reg delete HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run -v “MS Update”
+```
+Check the critical "winlogin" shell key:
+```
+reg query "hklm\software\microsoft\windows nt\currentversion\winlogon" -v shell
+```
+Alternately use PowerShell ("..." - tab-complete is your friend!): 
+```
+get-itemproperty -path HKLM:\Software\...
+```
 
 ***
 
-## Services:
-`sc /?`<br />
-`sc query | more`<br />
-`tasklist /?`<br />
-`tasklist /svc`<br />
- `wmic service /?`<br />
-`wmic service list full`<br />
-`wmic service where "name like '%spool%'" get name,displayname,state,status,pathname,processid`<br /> 
-`get-process -pid nnnn`<br />
-(replace “nnnn” with the process ID from the previous step)<br />
-`stop-process -id nnnn`<br />
-(note “-id” as opposed to “-pid”)<br />
-`sc qfailure “spooler”`<br />
-(note “failure actions”)<br />
-`sc stop spooler`<br />
-(referred to as the “short name,” as opposed to display name)<br />
-`Get-WmiObject win32_service | ?{$_.Name -like '*defend*'} | select name,state,status`<br />
-`get-WmiObject win32_service | ?{$_.Name -like '*windef*'} | select *`<br />
-`get-wmiobject win32_process | select * | where name -eq "msmpeng.exe" | select name,processid`<br />
-`$startdate= (get-date).adddays(-1);get-winevent -FilterHashtable @{logname= 'system'; id=7042; starttime=$startdate} | fl timecreated,message`<br />
-(look for update service events)<br />
-`Get-WmiObject win32_service | where startname -like "*bsmith" | select name,state,startname`<br /><br />
-To find the details associated with a service utilizing a registry key “service host group,” combine the following three commands, replacing “networkservice” and/or “winrm” with the service you are investigating: <br />
-`tasklist /svc /fi “services eq winrm”  [svchost.exe –k NetworkService –p]`<br />
-`get-itemproperty -path 'HKLM:\software\Microsoft\Windows NT\CurrentVersion\Svchost\' -v NetworkService`<br />
-`Get-ItemProperty -path 'HKLM:\system\ControlSet001\Services\*\parameters' | where servicedll | select psparentpath,servicedll | sls "winrm"`<br />
+## Windows Services:
+Get help with "sc," then run some queries":
+```
+sc /?
+```
+```
+sc query | more
+```
+Alternatives to "sc," tasklist...wmic...PowerShell:
+```
+tasklist /?
+```
+```
+tasklist /svc
+```
+```
+wmic service /?
+```
+```
+wmic service list full
+```
+```
+wmic service where "name like '%spool%'" get name,displayname,state,status,pathname,processid
+```
+Replace "nnnn" with a process ID, from the previous command:
+```
+get-process -pid nnnn
+```
+Kill the process (note "-id" in place of "-pid," using the same "nnnn"):
+```
+stop-process -id nnnn
+```
+Check a service failure actions (will it just restart after you kill it?):
+```
+sc qfailure “spooler”
+```
+Stop a service by it's "short name," e.g. "spooler":
+```
+sc stop spooler
+```
+Use PowerShell WmiObject commandlets; what is the Defender service actually named?:
+```
+Get-WmiObject win32_service | ?{$_.Name -like '*defend*'} | select name,state,status
+```
+```
+Get-WmiObject win32_service | ?{$_.Name -like '*windef*'} | select *
+```
+Pathname from the previous command reveals the "service" executable name. Get more info on the associated running process:
+```
+get-wmiobject win32_process | select * | where name -eq "msmpeng.exe" | select name,processid
+```
+Let's investigate 7045 events ("new service installed")..."-1" = query for the last 24 hours: 
+```
+$startdate= (get-date).adddays(-1);get-winevent -FilterHashtable @{logname= 'system'; id=7045; starttime=$startdate} | fl timecreated,message
+```
+Find details for services running in the context of a specific user ID, e.g. "bsmith" (as opposed to localservice, localsystem): 
+```
+Get-WmiObject win32_service | where startname -like "*bsmith" | select name,state,startname
+```
+To find the details associated with a service (specific dll) utilizing a registry key “service host group,” combine the following three commands, replacing “networkservice” and/or “winrm” with the service you are investigating (NOTE: sometimes legacy commands are still easiest, like "tasklist" for certain queries. Combine with PowerShell for max efficacy!): 
+```
+tasklist /svc /fi “services eq winrm”  [svchost.exe –k NetworkService –p]
+```
+```
+get-itemproperty -path 'HKLM:\software\Microsoft\Windows NT\CurrentVersion\Svchost\' -v NetworkService
+```
+```
+Get-ItemProperty -path 'HKLM:\system\ControlSet001\Services\*\parameters' | where servicedll | select psparentpath,servicedll | sls "winrm"
+```
 
 ***
 
 ## Scheduled Tasks:
-`schtasks /?`<br />
-`schtasks /query /fo list /v | more`<br /> 
-(query all tasks, format output as “list,” show advanced properties, and paginate the output)<br /> 
-`get-scheduledtask | where state -eq running`<br />
-(show all “running” tasks)<br />
-`get-scheduledtask | where taskname -like “*edge*”`<br />
-(find “edge” related tasks)<br />
-`export-scheduledtask -taskname microsoftedgeupdatetaskmachineua`<br /> 
-`get-scheduledtask | where taskpath -notlike “*Microsoft*”`<br />
-`export-scheduledtask -taskname “google chrome updater”`<br />
-(show details of a task named google chrome updater)<br />
-`gci c:\windows\system32\tasks`<br />
-(show the xml files on disk for scheduled tasks)<br />
-`del c:\windows\system32\tasks\google…` (tab-completion is your friend!)<br />
-(delete a task xml file)<br />
-`unregister-scheduledtask -taskname “google chrome updater” -confirm:$false`<br />
-(remove a scheduled task)<br /><br />
-Combine the next two commands to find all tasks for a specific user (“bsmith”) and unregister them:<br />
-`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith"`<br />
-`get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith" | select taskname | Unregister-ScheduledTask`<br />
-(view all tasks for a specific user, then remove those tasks)<br /> 
+Get help then query tasks:
+```
+schtasks /?
+```
+Query all tasks, format output as a "list," show advanced properties, and paginate output:
+```
+schtasks /query /fo list /v | more
+```
+Use PowerShell to find all running tasks:
+```
+get-scheduledtask | where state -eq running
+```
+Find tasks with name containing keyword "edge":
+```
+get-scheduledtask | where taskname -like “*edge*”
+```
+Get detailed task output (XML-file equivalent) for a specific task by name:
+```
+export-scheduledtask -taskname microsoftedgeupdatetaskmachineua
+```
+Get all tasks that do not contain taskpath of "Microsoft" (common tasks, not commonly abused):
+```
+get-scheduledtask | where taskpath -notlike “*Microsoft*”
+```
+Combine the following commands to investigate the "google chrome updater" taskname:
+```
+export-scheduledtask -taskname “google chrome updater”
+```
+Review the scheduled task XML files:
+```
+gci c:\windows\system32\tasks
+```
+Delete the task XML (tab-completion is your friend):
+```
+del c:\windows\system32\tasks\google…
+```
+Remove the scheduled task entry: 
+```
+unregister-scheduledtask -taskname “google chrome updater” -confirm:$false
+```
+Combine the next two commands to find all tasks for a specific user (“bsmith”) and unregister them:
+```
+get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith"
+```
+```
+get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expression={$_.principal.userid}} | where run-as -eq "bsmith" | select taskname | Unregister-ScheduledTask
+```
+
 
 ***
 
