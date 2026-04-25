@@ -1,9 +1,9 @@
 # Welcome to the "Clear and Harden" Wiki!
 
 ### Course Resources [USB Drive]: 
-Presentations<br />
+Presentations (PDF)<br />
 Lab Guides (PDF)<br />
-Command Cheat Sheets<br />
+Command Cheat Sheets (PDF)<br />
 Misc (As Needed)
 
 Ubuntu Linux VM (OVA)<br />
