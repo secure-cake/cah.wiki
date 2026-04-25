@@ -1,175 +1,323 @@
-## Shell Commands (Ubuntu/bash)
-### Networking/SSH: <br />
-`ip -br a`<br />
-(view brief ip address info)<br />
-`ssh security@192.168.x.x`<br />
-(remote shell to 192.168.x.x using security account)<br />
-`lastlog`<br />
-(show last login info)<br />
-`iptables --help`<br />
-(view iptables firewall help)<br />
-`sudo iptables -L` <br />
-(“List” firewall rules, empty by default)<br />
-`netstat --help`<br />
-`netstat -antuep`<br />
-(show all connections, don’t resolve names, show tcp and udp, extended info, associated program)<br />
-`netstat -antuep | awk ‘{ print $5 }’ | sort -u`<br />
-(show fifth column, only unique values)<br />
-`$while :; do sudo netstat -antup | grep 13.248.243.5 | grep -i ESTAB; sleep 2; done`<br />
-   (looking for a specific IP connections every couple of seconds)<br />
+## Shell Commands (Ubuntu/Bash)
+### Networking/SSH: 
+View "brief" IP address info:
+```
+ip -br a
+```
+Remote Secure Shell session to 192.168.x.x:
+```
+ssh security@192.168.x.x
+```
+Show "last login" info for the local host:
+```
+lastlog
+```
+View IPTables firewall info:
+```
+iptables --help
+```
+You'll need to interact as "root" to List all firewall rules:
+```
+sudo iptables -L
+```
+Netstat is everywhere!:
+```
+netstat --help
+```
+But syntax is a little different from Windows, "-antuep" = all connections, no name resolution, tcp and udp, extended info, and associated program:
+```
+netstat -antuep
+```
+Lets filter/sort using "awk": show the fifth column (IP address), sorted and Unique values:
+```
+netstat -antuep | awk ‘{ print $5 }’ | sort -u
+```
+Run a search for a specific IP every two seconds (intermittent, C2?): 
+```
+$while :; do sudo netstat -antup | grep 13.248.243.5 | grep -i ESTAB; sleep 2; done
+```
 
 ***
 ### File System:
-`df --help`<br />
-(that is two dashes, followed by “help”)<br />
-`df -Th`<br />
-(shows file system type, commonly “ext4,” and sizes in “human-readable” format)<br />
-`find ./ -type f -name *.sh`<br />
-(you should see a couple of entries)<br />
-`find ./ -type f -name "*" -newermt 2024-12-15 ! -newermt 2024-12-20 2>/dev/null`<br />
-(find all files, starting at current path "./" modified between specified dates, send error to null)<br />
-`sudo find / -type f -perm /111 -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null`<br />
-(find all executable files starting at root of file system "\" modified between specified dates, send errors to null)<br />
-`stat /home/security/cah/scripts/update.sh`<br />
-(show details about a file named updat.sh)<br />
-`sha256sum /home/security/cah/scripts/update.sh`<br />
-(calculate sha256 hash of a file named update.sh)<br />
-`sudo find / -type f -perm /111 -newermt 2024-12-1 ! -newermt 2024-12-20 -exec sha256sum {} \; 2>/dev/null`<br />
-(find all executable files modified within a date range and calculate the sha256 hash for each file)<br />
-`sudo find /etc -type f -name *.conf -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null`<br />
-(find all configuration .conf files in the /etc dir modified between specified dates)<br />
-`sudo find /etc -type f -name sshd*`<br />
-`cat /etc/ssh/sshd_config | more`<br />
-(view contents of the sshd_config file, with paginated output)<br />
-`grep -i port /etc/ssh/sshd_config`<br />
-(search for “port” in the ssh_config file, case insensitive)<br />
-`ls -la	/home/security`<br />
-(shows directory contents, “all” in “long” format, which includes hidden dirs)<br />
-`cat .bashrc`<br />
-(show contents of the hidden file, .bashrc)<br />
-`grep firststring /var/some/file.log | grep -i secondstring`<br />
-(search file.log for a string, case sensitive, then search those lines for a case-insensitive secondstring)<br />
-Run the next four commands in sequence to delete all “.sh” shell script files from the “test” user home dir:<br />
-`sudo su`<br />
-(switch user to root; sudo and file-system can be tricky!)<br />
-`rm /home/test/*.sh`<br />
-(deletes all files ending in .sh in the /home/test dir)<br />
-`ls -la /home/test`<br />
-(confirm deletion!)<br />
-`exit`
-(return to “security” user context)<br />
-
-Combine the next four commands to make an IR working dir, grab hash, view file contents, and copy suspicious file to working dir: <br />
-`mkdir /home/security/lab1`<br />
-`sudo sha256sum /home/test/update.sh >> /home/security/lab1/update-sh-sha256.txt`<br />
-`sudo cp /home/test/update.sh /home/security/lab1/`<br />
-`sudo cat /home/test/update.sh`<br />
+Use "df" to get file system info (that's two dashes in the command below):
+```
+df --help
+```
+View file-system type and sizes in "human readable" format:
+```
+df -Th
+```
+Find all "*.sh" (shell script) files in the current directory:
+```
+find ./ -type f -name *.sh
+```
+Find all files in the current directory that were modified between two specified dates, output errors to "null":
+```
+find ./ -type f -name "*" -newermt 2026-4-15 ! -newermt 2026-4-20 2>/dev/null
+```
+Find all "executable" files, starting at the "root" (/) of the file system, that were modified between specified dates: 
+```
+sudo find / -type f -perm /111 -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null
+```
+Show details about a specified file:
+```
+stat /home/security/cah/scripts/update.sh
+```
+Calculate the SHA256 hash value for a specified file:
+```
+sha256sum /home/security/cah/scripts/update.sh
+```
+Find all executable files modified between specified dates, calculate the SHA256 hash value, and write the output to a file:
+```
+sudo find / -type f -perm /111 -newermt 2024-12-1 ! -newermt 2024-12-20 -exec sha256sum {} \; 2>/dev/null` >> exe-hash-values.txt
+```
+Find all configuration files modified between specified dates: 
+```
+sudo find /etc -type f -name *.conf -newermt 2024-12-1 ! -newermt 2024-12-20 2>/dev/null
+```
+View the contents of some critical files related to SSH: 
+```
+sudo find /etc -type f -name sshd*
+```
+```
+cat /etc/ssh/sshd_config | more
+```
+Check SSHD config for the "port" keyword:
+```
+grep -i port /etc/ssh/sshd_config
+```
+Show "all" directory contents in "long" format:
+```
+ls -la	/home/security
+```
+View the contents of a hidden file:
+```
+cat .bashrc
+```
+Search a file for a specific string...or two (-i = case insensitive)!:
+```
+grep firststring /var/some/file.log | grep -i secondstring
+```
+Run the next four commands in sequence to delete all “.sh” shell script files from the “test” user home dir:
+```
+sudo su
+```
+```
+rm /home/test/*.sh
+```
+Did it work?:
+```
+ls -la /home/test
+```
+Exit "root" user session:
+```
+exit
+```
+Combine the next four commands to make an IR working dir, grab hash, view file contents, and copy suspicious file to working dir: 
+```
+mkdir /home/security/lab1
+```
+```
+sudo sha256sum /home/test/update.sh >> /home/security/lab1/update-sh-sha256.txt
+```
+```
+sudo cp /home/test/update.sh /home/security/lab1/
+```
+```
+sudo cat /home/test/update.sh
+```
 
 ***
 ### Services/Processes:
-`service --help`<br />
-`service --status-all`<br />
-(output: “+” = running, “-“ = stopped)<br />
-`sudo ps aux`<br />
-(show all running processes)<br />
-`sudo ps aux | grep security`
-(show all processes with keyword security)<br />
-`nano &`<br />
-(starts the “nano” text editor in the “background” and displays the PID)<br />
-`ps aux | grep nano`<br />
-(view all running processes, search for “nano,” note the PID, second column)<br />
-`pidof nano`<br />
-(shortcut to determining the process ID)<br />
-`sudo pwdx XXXXX`<br />
-(get details about a process by PID)<br />
-`top -U root`<br />
-(process resource utilization for a specific user)<br />
-`htop`<br />
-(semi-graphical process-resource utilization display, can sort)<br />
-`kill xxxxx`<br />
-(kill a process “gracefully”)<br />
-`kill -s SIGKILL xxxx`<br />
-(kill a process “forcefully”)<br />
+Review services and processes:
+```
+service --help
+```
+NOTE: "+" = running; "-" = stopped:
+```
+service --status-all
+```
+Show all running processes:
+```
+sudo ps aux
+```
+Find processes with keyword "security" (user, path, etc.):
+```
+sudo ps aux | grep security
+```
+To experiment, start the "nano" text editor in the background, note PID (shown):
+```
+nano &
+```
+Find "nano" a couple different ways:
+```
+ps aux | grep nano
+```
+```
+pidof nano
+```
+Get details about the PID:
+```
+sudo pwdx XXXXX
+```
+View processes by Utilization for "root" user:
+```
+top -U root
+```
+Get a semi-graphical view of processes by resource utilization (not always installed): 
+```
+htop
+```
+Kill a process by PID, gracefully:
+```
+kill xxxxx
+```
+Kill a process by PID, forcefully: 
+```
+kill -s SIGKILL xxxx
+```
 
 ***
 ### Scheduled Tasks:  
-`crontab -l`<br />
-(“list” jobs for the currently logged-in user)<br />
-`sudo crontab -u root -l`<br />
-(“list” jobs for the “root” user)<br />
-`sudo crontab -u test -r`<br />
-(remove all crontab entries for the “test” user)<br />
-Combine the next three commands to list all user crontab entries: <br />
-`sudo su`<br />
-(switch to “root” user to run the next command)<br />
-`for user in $(cut -f1 -d: /etc/passwd); do echo $user; crontab -u $user -l; done`<br />
-`exit`<br />
-(return to “security” user)<br />
-`sudo cat /etc/crontab`<br />
-(check for system-level jobs)<br />
+Explore chronological table..."crontab", list jobs for current user:
+```
+crontab -l
+```
+List jobs for the "root" user:
+```
+sudo crontab -u root -l
+```
+REMOVE all jobs for the "test" user:
+```
+sudo crontab -u test -r
+```
+Combine the next three commands to list all user crontab entries:
+```
+sudo su
+```
+```
+for user in $(cut -f1 -d: /etc/passwd); do echo $user; crontab -u $user -l; done
+```
+```
+exit
+```
+Check for system-level CRON jobs:
+```
+sudo cat /etc/crontab
+```
 
 ***
 ### User Accounts:
-`cat /etc/passwd`<br />
-(view etc/passwd...user account info)<br />
-`cat /etc/passwd | grep -v nologin | grep -v false`<br />
-(search user accounts with nologin/false configured...no shell access)<br />    
-`id test`<br />
-(show account details for username test)<br />
-`sudo -l -U test`<br />
-(“-l” = lowercase L; check to see if the account has “sudo” privileges – e.g. act as “root”)<br />
-`grep test /etc/passwd`<br />
-(confirm account home dir and check for shell/allowed for username test)<br />
-`lastlog | grep test`<br />
-(check username test last login details)<br />
-`sudo passwd test`<br />
-(change the password for the “test” user account)<br />
+Check the "passwd" file for user info (SPOILER: doesn't contain the passwords): 
+```
+cat /etc/passwd
+```
+Look for users with "no shell access" (shell set to "nologin" or "false"):
+```
+cat /etc/passwd | grep -v nologin | grep -v false
+```
+Get info about the "test" user account: 
+```
+id test
+```
+Check to see if the "test" user has "sudo" privileges (that's a lowercase "L"):
+```
+sudo -l -U test
+```
+Check the details (shell, home dir, etc.) for the "test" user:
+```
+grep test /etc/passwd
+```
+Search "lastlog" for login info for the "test" user:
+```
+lastlog | grep test
+```
+Change the password for the "test" user:
+```
+sudo passwd test
+```
+
 ***
 ### Remote Commands using SSH:
-`ssh security@192.168.x.x hostname`<br />
-(authenticate as security to 192.168.x.x using ssh and execute the 'hostname' command against 192.168.x.x)<br />
-(you’ll be prompted for password and possibly fingerprint acceptance)<br />
-`ssh security@192.168.x.x ‘id;hostname’`<br />
-(run multiple commands against host 192.168.x.x via ssh)<br />
-`ssh security@192.168.x.x ‘id;hostname’ >> output.txt`<br />
-(run multiple commands against host 192.168.x.x and capture output to file on localhost)<br />
+You can run commands on a remote host via SSH, if you have a cred that works for SSH access on that HOST:
+```
+ssh security@192.168.x.x hostname
+```
+Combine multiple commands with a ";" separator: 
+```
+ssh security@192.168.x.x ‘id;hostname’
+```
+Redirect command output to a text file:
+```
+ssh security@192.168.x.x ‘id;hostname’ >> output.txt
+```
 
 ***
 
 #### Remote Commands using “expect”:
-1. Install “expect” and “tk8.6” (official Ubuntu repos):<br />
-`sudo apt update`<br />
-`sudo apt install expect`<br />
-`sudo apt install tk8.6`<br />
-2. Create an “expect” script to automate password authentication:<br /> 
-`nano ssh-expect.sh`<br />
-   `#!/usr/bin/expect`<br />  
-   `set timeout 20`<br />
-   `set cmd [lrange $argv 1 end]`<br />
-   `set password [lindex $argv 0]`<br />
-   `eval spawn $cmd`<br />
-   `expect "password:"`<br />
-   `send "$password\r";`<br />
-   `interact`<br />
+This is not super elegant but, to run commands against multiple Linux hosts, you can use an "expect" script so you don't have to "auth" to every single host. This requires a little prep on your Analyst System: 
+
+1. Install “expect” and “tk8.6” (official Ubuntu repos):
+```
+sudo apt update
+```
+```
+sudo apt install expect
+```
+```
+sudo apt install tk8.6
+```
+2. Create an “expect” script to automate password authentication:
+``` 
+nano ssh-expect.sh
+```
+Input the info below to make your script:
+
+ `#!/usr/bin/expect`<br />  
+ `set timeout 20`<br />
+ `set cmd [lrange $argv 1 end]`<br />
+ `set password [lindex $argv 0]`<br />
+ `eval spawn $cmd`<br />
+ `expect "password:"`<br />
+ `send "$password\r";`<br />
+ `interact`<br />
+
 3. Make "ssh-expect.sh" executable and copy to /usr/bin/exp:<br />
-   `chmod +x ssh-expect.sh`<br />
-   `sudo cp ssh-expect.sh /usr/bin/exp`<br />
-4. Configure SSH to not prompt for hostkey validation when you ssh to a system: <br />
-   `sudo nano /etc/ssh/ssh_config`
-    (set the "StrictHostKeyChecking" to "no" in the ssh_config file)<br />
-    (exit/save "ssh_config")
-    `exit`<br />
-    (return to security user context)<br />
+```
+chmod +x ssh-expect.sh
+```
+```
+sudo cp ssh-expect.sh /usr/bin/exp
+```
+4. Configure SSH to not prompt for hostkey validation when you ssh to a system:
+```
+sudo nano /etc/ssh/ssh_config
+```
+Edit as below, then exit/save: 
+   set the "StrictHostKeyChecking" to "no" in the ssh_config file)<br />
+
+Exit the "root" session context: 
+```
+exit
+```  
 NOTE: This is not “ideal” from a security perspective but risk-benefit is worthwhile in active IR.<br />
-Using your “expect” script against multiple hosts, first make a “hosts” file with IP addresses or names for your targets: <br />
-   `echo 192.168.x.x >> hosts`<br />
-    (repeat, adding each host to your "hosts" file)<br />
-Now, we’ll use the “exp” script in a “for loop” to run a command/s against one or more Linux endpoints, without being prompted for password or to accept hostkey at first login: <br />
-   `for server in $(cat hosts); do exp security ssh security@$server hostname; done`<br />
+
+Using your “expect” script against multiple hosts, first make a “hosts” file with IP addresses or names for your targets: 
+```
+echo 192.168.x.x >> hosts.txt
+```
+Now, we’ll use the “exp” script in a “for loop” to run a command/s against one or more Linux endpoints, without being prompted for password or to accept hostkey at first login: 
+```
+for server in $(cat hosts); do exp security ssh security@$server hostname; done
+```
 NOTE: General syntax is “do exp password ssh user@$server.” Change the password and username as required.<br /> 
-You can run multiple commands and write output to the local filesystem, as we did with SSH alone: <br />
-  `for server in $(cat hosts); do exp security ssh security@$server ‘id;hostname’; done`<br />
-  `for server in $(cat hosts); do exp security ssh security@$server ‘id;hostname’ >> output.txt; done`<br />
+You can run multiple commands and write output to the local filesystem, as we did with SSH alone: 
+```
+for server in $(cat hosts); do exp security ssh security@$server ‘id;hostname’; done
+```
+```
+for server in $(cat hosts); do exp security ssh security@$server ‘id;hostname’ >> output.txt; done
+```
 
 ***
 
