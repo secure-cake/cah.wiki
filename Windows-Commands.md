@@ -277,83 +277,195 @@ get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expres
 
 ***
 
-## Event Logs:
-`get-winevent -listlog *`<br />
-(lists all available event log sources)<br />
-`get-winevent -listlog * | where logname -like “*Sysmon*”`
-(do we have Sysmon logs?)<br />  
-`get-winevent -FilterHashtable @{logname= 'security'; id=4625 | fl timecreated,message} | more`<br />
-(search the Security log for event ID 4625, show time created and message, paginate output)<br />
-`get-winevent -FilterHashtable @{logname= 'security'; id=4625} | measure`<br />
-(count entries)<br />
-`get-winevent -FilterHashtable @{logname='security';id=4625} | where {$_.properties[5].value -eq "Administrator"} | select timecreated,id | measure`<br />
-`get-winevent -FilterHashtable @{logname='security';id=4624} | where {$_.properties[5].value -eq "Administrator" -and $_.Properties[8].Value -eq 2} | select timecreated,id | measure`<br />
+## Event Logs (EVTX):
+Use PowerShell to list all available Event Log sources: 
+```
+get-winevent -listlog *
+```
+Check for a specific log source, e.g. "Sysmon":
+```
+get-winevent -listlog * | where logname -like “*Sysmon*”
+```
+Query for a specific event ID, e.g. "4625":
+```
+get-winevent -FilterHashtable @{logname= 'security'; id=4625 | fl timecreated,message} | more
+```
+Count the number of "4625" (login failure) events:
+```
+get-winevent -FilterHashtable @{logname= 'security'; id=4625} | measure
+```
+Count the login failure events for a specific user, e.g. Administrator:
+```
+get-winevent -FilterHashtable @{logname='security';id=4625} | where {$_.properties[5].value -eq "Administrator"} | select timecreated,id | measure
+```
+Count the login success events for a specific user: 
+```
+get-winevent -FilterHashtable @{logname='security';id=4624} | where {$_.properties[5].value -eq "Administrator" -and $_.Properties[8].Value -eq 2} | select timecreated,id | measure
+```
 
 ***
 
-## Firewall:
-`netsh ?`<br />	
-`netsh advfirewall ?`<br />
-`netsh advfirewall show currentprofile`<br />
-(if the currentprofile were “Off,” you could enable via the command below)<br />
-`netsh advfirewall set currentprofile on`<br />
-(be careful enabling this without first confirming access!)<br />
-`netsh advfirewall firewall show rule name=all`<br />
-`get-netconnectionprofile`<br />
-`get-netfirewallprofile -profile private`<br />
-`set-netfirewallprofile -profile private -enabled true`<br />
-`get-netfirewallrule | where {$_.direction -eq “outbound” -and $_.action -eq “allow”}`<br />
-(show all outbound allow rules for all profiles)<br />
-`Get-NetFirewallPortFilter | where localport -eq 445 | get-netfirewallrule`<br />
-(show all rules where localport is 445)<br />
-`new-netfirewallrule -displayname "Block outbound TCP 444" -direction outbound -protocol TCP -RemotePort 444 -action block`<br />
-(make a rule to block outbound TCP 444 for all profiles)<br />
-`test-netconnection -p 444 portquiz.net`<br />
-(test rule blocking outbound TCP 444...should now fail!)<br />
+## Windows Firewall:
+Network Shell (netsh) can execute a command or run via interactive shell. Get some help, then some context-sensitive help:
+```
+netsh ?
+```
+```
+netsh advfirewall ?
+```
+```
+netsh advfirewall show currentprofile
+```
+If you wanted to enable the currentprofile. BE CAREFUL, don't lock yourself out of remote access:
+```
+netsh advfirewall set currentprofile on
+```
+Show rules by name:
+```
+netsh advfirewall firewall show rule name=all
+```
+Use PowerShell to explore further:
+```
+get-netconnectionprofile
+```
+```
+get-netfirewallprofile -profile private
+```
+```
+set-netfirewallprofile -profile private -enabled true
+```
+Show rules based on a specific filter, direction and action: 
+```
+get-netfirewallrule | where {$_.direction -eq “outbound” -and $_.action -eq “allow”}
+```
+Show rules based on a port filter, e.g. 445 (the source of all evil):
+```
+Get-NetFirewallPortFilter | where localport -eq 445 | get-netfirewallrule
+```
+Create a new rule to block outbound TCP port 444:
+```
+new-netfirewallrule -displayname "Block outbound TCP 444" -direction outbound -protocol TCP -RemotePort 444 -action block
+```
+Test your new rule (portquiz.net "listens" on all ports, though you should confirm before implementing the rule):
+```
+test-netconnection -p 444 portquiz.net
+```
 
 ***
 
-## User Accounts:
-`net user ?`<br />
-`net user`<br />
-`net localgroup administrators`<br />
-`net user administrator`<br />
-`query /?`<br />
-`query user /?`<br />
-`query user`<br />
-(you can abbreviate this and use “quser”)
-`query session`<br />
-`net sessions`<br />
-(this is particularly useful for seeing active SMB sessions)<br />
-`get-localuser -name administrator`<br />
-`net user username password`<br />
-(reset user password) <br />
-`restart-computer -force`<br /><br />
-Combine the next two commands to log off a user by session #:  <br />
-`quser`<br />
-(non-PowerShell commands to show user sessions; pass “session #” to next command)<br />
-`logoff 2`<br />
-(you can re-run the previous command to confirm)<br />
-Combine the following two commands to enumerate logon sessions for a user on multiple systems. The first command queries Active Directory for a list of servers, populating the variable. The second command runs on each server in the list, querying user sessions and returning hostname:<br />
-`$servers = (get-adcomputer –filter *).name` <br />
-`invoke-command –computername $servers –scriptblock {quser;hostname} >> logged-in.txt` <br />
-
-
+## User Accounts (Local and Active Directory):
+Get some help, then query local group/account:
+```
+net user ?
+```
+```
+net user
+```
+```
+net localgroup administrators
+```
+```
+net user administrator
+```
+Explore the "query" command:
+```
+query /?
+```
+```
+query user /?
+```
+NOTE: You can abbreviate "query user" to "quser":
+```
+query user
+```
+```
+query session
+```
+Query "network" sessions (SMB):
+```
+net sessions
+```
+User PowerShell to query a local user by name:
+```
+get-localuser -name administrator
+```
+Reset a local users password via "net user":
+```
+net user username password
+```
+Combine the last command and the next command to revoke an active "local" user session:
+```
+restart-computer -force
+```
+Combine the next two commands to log off a user from a local session by session # (find the session #, logoff that session, e.g. session "2"):
+```
+quser
+```
+```
+logoff 2
+```
+To logoff a user on a remote host, e.g. session "2": 
+```
+quser /server:192.168.x.x
+```
+```
+logoff 2 /server:192.168.x.x
+```
+Combine the following two commands to enumerate all logon sessions for multiple systems. The first command queries Active Directory (REQUIRES AD PowerShell module installed) for a list of servers, populating the variable. The second command runs on each server in the list, querying user sessions and returning hostname:
+```
+$servers = (get-adcomputer –filter *).name
+```
+```
+invoke-command –computername $servers –scriptblock {quser;hostname} >> logged-in.txt
+```
+We can combine multiple commands covered previously in this list to log off a User from all logged in sessions on a remote HOST, e.g. "bsmith":
+```
+invoke-command -computername 192.168.x.x -scriptblock {$session = (query user | where-object {$_ -like "*bsmith*"}) -split '\s+' | select-object -index 2; logoff $session}
+```
+We can also populate a $servers variable via "Get-ADComputer" and logoff a user from all sessions on all AD Computer objects: 
+```
+$servers = (get-adcomputer -filter *).name
+```
+```
+invoke-command -computername $servers -scriptblock {$session = (query user | where-object {$_ -like "*bsmith*"}) -split '\s+' | select-object -index 2; logoff $session}
+```
+IMPORTANT: The last two commands are extremely powerful for running any PowerShell command "at scale" via a list of Computers. OBVIOUSLY EXERCISE CAUTION.
 ***
 
 ## Processes:
-`tasklist /v /fi “username eq bsmith”`<br />
-(tasklist is cmd but simple and has built-in filtering for a “username”)<br />
-`get-wmiobject win32_process | select name,executablepath,processid,parentprocessid,commandline1<br />
-`get-wmiobject win32_process | where processid -eq nnnn | select name,executablepath,processid,parentprocessid,commandline`<br />
-`get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'`<br /><br />
+Explore running processes for a specific User:
+```
+tasklist /v /fi “username eq bsmith”
+```
+Get details regarding running processes, including "command line" (very useful!);
+```
+get-wmiobject win32_process | select name,executablepath,processid,parentprocessid,commandline
+```
+By process ID (nnnn):
+```
+get-wmiobject win32_process | where processid -eq nnnn | select name,executablepath,processid,parentprocessid,commandline
+```
+Find all process running locally associated with the Username "bsmith":
+```
+get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'
+```
+Run the last command against a REMOTE system to see all running processes for a specific User:
+```
+invoke-command -computername 192.168.x.x -scriptblock {get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'
 Combine the next three commands to find processes for a specific user (“bsmith”), stop them, then confirm they are no longer running: <br />
-`get-process -includeusername | where username -like “*bsmith”`
-(verify selection)<br />
-`get-process -includeusername | where username -like “*bsmith” | stop-process -force`<br />
-(stop all processes running in the context of the bsmith account)<br />
-`get-process -includeusername | where username -like “*bsmith”`<br />
-(confirm success)<br />
+`get-process -includeusername | where username -like “*bsmith”}
+```
+The above command gives us detailed output! We can simplify a bit, review output for a user and specific processname, then "kill" them! Let's find "bsmith" PowerShell processes:
+```
+invoke-command -computername 192.168.68.53 -scriptblock {get-process -includeusername | where {$_.username -like "*bsmith*" -and $_.processname -eq "powershell"}}
+```
+If the output looks good (or actually "evil!"), kill 'em: 
+```
+invoke-command -computername 192.168.68.53 -scriptblock {get-process -includeusername | where {$_.username -like "*bsmith*" -and $_.processname -eq "powershell"} | stop-process -force}
+```
+You can (should!) re-run the command without the "stop-process" parameter to confirm the last command worked!
+
+IMPORTANT: If you need to you can combine the last "stop-process" command using a $servers variable to "kill" processes across multiple hosts!
 
 ***
 
