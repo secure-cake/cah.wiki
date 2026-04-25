@@ -13,5 +13,6 @@ Target VM (OVA)<br />
 ***
 
 ### Additional Resources/References (categorical):
+[CAH Elastic Console](https://cake-labs.com/cah-elastic)<br />
 [Linux Commands - Wiki](https://github.com/secure-cake/cah/wiki/Linux-Commands)<br />
 [Windows Commands - Wiki](https://github.com/secure-cake/cah/wiki/Windows-Commands)<br />
