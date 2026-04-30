@@ -572,6 +572,8 @@ Next, let's run a simple command and output to screen as a test:
 ```
 invoke-command -ComputerName $activeservers -scriptblock {hostname}
 ```
+**IMPORTANT**: We will continue to use these variables for the commands below!
+
 Check processes for a specific user:
 ```
 invoke-command -ComputerName $activeservers -scriptblock {hostname; tasklist /v /fi “username eq administrator”}
