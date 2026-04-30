@@ -4,7 +4,7 @@ What IOCs are you looking for? Start with a category (e.g. "Running Process" or 
 
 _NOTE: "Ctrl + L" = Clear the Screen!_<br />
 
-## WSMan/PowerShell Remoting:
+## WSMan/PowerShell Remoting
 Test to see if WSMan/Remoting is enabled (default HTTP port = 5985):
 ```
 test-netconnection 192.168.x.x -port 5985
@@ -119,7 +119,7 @@ invoke-command -computername 192.168.x.x -scriptblock {get-NetFirewallRule -Name
 
 ***
 
-## Windows Registry (reg commands):
+## Windows Registry (reg commands)
 Get Help:
 ```
 reg /?
@@ -153,7 +153,7 @@ get-itemproperty -path HKLM:\Software\...
 
 ***
 
-## Windows Services:
+## Windows Services
 Get help with "sc," then run some queries":
 ```
 sc /?
@@ -225,7 +225,7 @@ Get-ItemProperty -path 'HKLM:\system\ControlSet001\Services\*\parameters' | wher
 
 ***
 
-## Scheduled Tasks:
+## Scheduled Tasks
 Get help then query tasks:
 ```
 schtasks /?
@@ -277,7 +277,7 @@ get-ScheduledTask -taskpath "\" | Select-Object taskname, @{Name="Run-As";Expres
 
 ***
 
-## Event Logs (EVTX):
+## Event Logs (EVTX)
 Use PowerShell to list all available Event Log sources: 
 ```
 get-winevent -listlog *
@@ -305,7 +305,7 @@ get-winevent -FilterHashtable @{logname='security';id=4624} | where {$_.properti
 
 ***
 
-## Windows Firewall:
+## Windows Firewall
 Network Shell (netsh) can execute a command or run via interactive shell. Get some help, then some context-sensitive help:
 ```
 netsh ?
@@ -353,7 +353,7 @@ test-netconnection -p 444 portquiz.net
 
 ***
 
-## User Accounts (Local and Active Directory):
+## User Accounts (Local and Active Directory)
 Get some help, then query local group/account:
 ```
 net user ?
@@ -432,7 +432,7 @@ invoke-command -computername $servers -scriptblock {$session = (query user | whe
 IMPORTANT: The last two commands are extremely powerful for running any PowerShell command "at scale" via a list of Computers. OBVIOUSLY EXERCISE CAUTION.
 ***
 
-## Processes:
+## Processes
 Explore running processes for a specific User:
 ```
 tasklist /v /fi “username eq bsmith”
@@ -469,7 +469,7 @@ IMPORTANT: If you need to you can combine the last "stop-process" command using 
 
 ***
 
-## File System:
+## File System
 Get details about a specific, suspicious file: 
 ```
 gci C:\users\bsmith\appdata\path-to-your-suspicious-file\your-file-name-here.ps1 | select mode,lastwritetime,creationtime,lastaccesstime,length,fullname,name
@@ -520,7 +520,7 @@ invoke-command -computername util1 -scriptblock {gci -path "c:\users\administrat
 
 ***
 
-## Network:
+## Network
 Netstat is awesome!:
 ```
 netstat /?
