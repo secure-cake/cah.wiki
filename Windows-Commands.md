@@ -585,15 +585,23 @@ $processqueryresults | select pscomputername,name,processid,executablepath,comma
 ```
 What about Scheduled Tasks (output to screen)?:
 ```
-$tasksqueryresults = invoke-command -ComputerName $activeservers -scriptblock {get-scheduledtask | where taskpath -notlike “*Microsoft*” | select pscomputername,taskname,principal,triggers}
+invoke-command -ComputerName $activeservers -scriptblock {get-scheduledtask | where taskpath -notlike “*Microsoft*” | select pscomputername,taskname,principal,triggers}
 ```
-How about all ".ps1" files modified in the last day within the "C:\Users" folders, output to CSV?:
+How about all ".ps1" files modified in the last day within the "C:\Users" folders, output to CSV? (combine the next two commands):
 ```
 $poshscriptcheckresults = invoke-command -ComputerName $activeservers -scriptblock {Get-ChildItem -path "c:\users" -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)} | select pscomputername, directory,name}
 ```
 ```
 $poshscriptcheckresults | select pscomputername,directory,name | Sort-Object pscomputername -descending | export-csv -path .\servers-new-posh-files.csv
 ```
+How about network sockets, output to CSV? Sorry, this is ugly...but it attempts to filter out private IP address ranges and add process, which is extra effort with get-nettcpconnections...(sometimes, 'netstat' is the way to go):
+```
+$networkqueryresults = invoke-command -ComputerName $activeservers -scriptblock {(Get-NetTCPConnection | where {($_.state -eq "ESTABLISHED") -or ($_.state -eq "CloseWait") -or ($_.state -eq "SynSent") -and ($_.RemoteAddress -notlike "192.168.*") -and ($_.RemoteAddress -notlike "172.*") -and ($_.RemoteAddress -notlike "10.*") -and ($_.RemoteAddress -notlike "127.*")}) | select localaddress, localport, remoteaddress, remoteport, state, @{Name="ProcessName";expression={(get-process -id $_.owningprocess -ErrorAction SilentlyContinue).ProcessName}}}
+```
+```
+$networkqueryresults | select pscomputername,localaddress,localport,remoteaddress,remoteport,state,processname | Sort-Object pscomputername -Descending | Export-Csv -path .\network-sockets.csv -NoTypeInformation
+```
+
 Obviously some complexity and lots of possibilities!!!
 ***
 ## WORK-IN-PROGRESS - Stay Tuned!
