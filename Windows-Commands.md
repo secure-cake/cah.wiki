@@ -537,7 +537,63 @@ I like netstat, but sometimes PowerShell is in order. Lets attempt to filter out
 ```
 (Get-NetTCPConnection | where {($_.state -eq "ESTABLISHED") -or ($_.state -eq "TimeWait") -or ($_.state -eq "SynSent") -and ($_.RemoteAddress -notlike "192.168.*") -and ($_.RemoteAddress -notlike "172.*") -and ($_.RemoteAddress -notlike "10.*") -and ($_.RemoteAddress -notlike "127.*")}).remoteaddress
 ```
+## Artifacts at Scale in an AD Environment
+We can use many of the aforementioned queries and combine them with some Active Directory queries to populate "computers/servers," and generally take advantage of "domain" creds for access/auth, WSMan capabilities (assuming they are enabled domain wide), etc. Examples below!
 
+Pre-Req's include the Active Directory PowerShell module (already part of an AD Domain Controller, but you'll need to add it an Analyst System):
+```
+Add-WindowsFeature  RSAT-AD-Tools,  RSAT-DNS-Server, RSAT-DHCP, GPMC
+```
+NOTE: That only installs the modules I generally care about: general AD tools/interfaces, DNS, DHCP and Group Policy management consoles. 
 
+Let's start by populating a list of computers via AD queries (there are lots of ways to do this, multiple examples below depending on what you are looking for):
+
+Populate a variables named $servers with "enabled" computers in the "Servers" OU in the test.local domain: 
+```
+$servers = (get-adcomputer -filter {enabled -eq $true} -searchbase "ou=servers,dc=test,dc=local").name
+```
+What if we just want "enabled" database servers?:
+```
+$servers = (get-adcomputer -filter {enabled -eq $true -and name -like "*db*"} -searchbase "ou=servers,dc=cah3,dc=local").name
+```
+What if we want "enabled" database servers running Windows 2022?:
+```
+$servers = (get-adcomputer -filter {enabled -eq $true -and name -like "*db*" -and operatingsystem -like "*2022*"} -searchbase "ou=servers,dc=cah3,dc=local").name
+```
+NOTE: You can also use - 'operatingsystem -notlike "*Server*"' to find Workstations, etc., etc. You can pipe the output of these commands to another command, as opposed to populating a variable! The nice thing about the variable, is you can check the contents by typing the variable name into your PowerShell prompt and mashing the "Enter" key!
+
+Assuming you've come up with a list of computers, you can "cull" the list (test for connectivity), then run a remote command to populate an artifact search at scale (NOTE - we'll use the $servers variable from the previous steps). 
+
+First, let's make sure our target servers are alive/reachable, then update the variable:
+```
+$activeservers = $servers | Where-Object {test-connection -computername $_ -count 1 -quiet} 
+```
+Next, let's run a simple command and output to screen as a test:
+```
+invoke-command -ComputerName $activeservers -scriptblock {hostname}
+```
+Check processes for a specific user:
+```
+invoke-command -ComputerName $activeservers -scriptblock {hostname; tasklist /v /fi “username eq administrator”}
+```
+Now, let's query all active servers in our list for all running processes and output those to a CSV file, grouped and sorted by "PSComputerName" (an auto-populated attribute when running 'invoke-command'):
+```
+$processqueryresults = invoke-command -ComputerName $activeservers -scriptblock {get-wmiobject win32_process | select-object name,processid,executablepath,commandline}
+```
+```
+$processqueryresults | select pscomputername,name,processid,executablepath,commandline | Sort-Object pscomputername -Descending | Export-Csv -path .\servers-processes.csv -NoTypeInformation
+```
+What about Scheduled Tasks (output to screen)?:
+```
+$tasksqueryresults = invoke-command -ComputerName $activeservers -scriptblock {get-scheduledtask | where taskpath -notlike “*Microsoft*” | select pscomputername,taskname,principal,triggers}
+```
+How about all ".ps1" files modified in the last day within the "C:\Users" folders, output to CSV?:
+```
+$poshscriptcheckresults = invoke-command -ComputerName $activeservers -scriptblock {Get-ChildItem -path "c:\users" -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)} | select pscomputername, directory,name}
+```
+```
+$poshscriptcheckresults | select pscomputername,directory,name | Sort-Object pscomputername -descending | export-csv -path .\servers-new-posh-files.csv
+```
+Obviously some complexity and lots of possibilities!!!
 ***
 ## WORK-IN-PROGRESS - Stay Tuned!
