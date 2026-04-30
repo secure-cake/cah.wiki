@@ -601,6 +601,35 @@ $networkqueryresults = invoke-command -ComputerName $activeservers -scriptblock 
 ```
 $networkqueryresults | select pscomputername,localaddress,localport,remoteaddress,remoteport,state,processname | Sort-Object pscomputername -Descending | Export-Csv -path .\network-sockets.csv -NoTypeInformation
 ```
+Last but definitely NOT least...what about EVTX logs from remote hosts? Let's start by just grabbing the "Security" category and copying to our local, analyst system: 
+```
+$evtxCategories = @("Security")
+$localDestination = "C:\EventLogs"
+$searchBase = "OU=Servers,DC=test,DC=local"
+
+# Populate hosts from AD
+$remoteHosts = Get-ADComputer -Filter { Enabled -eq $true } -SearchBase $searchBase |
+    Select-Object -ExpandProperty Name
+
+foreach ($remoteHost in $remoteHosts) {
+    if (Test-Connection -ComputerName $remoteHost -Count 1 -Quiet) {
+        Write-Host "$remoteHost is reachable, proceeding..." -ForegroundColor Green
+
+        foreach ($category in $evtxCategories) {
+            $remotePath = "\\$remoteHost\C$\Windows\System32\winevt\Logs\$category.evtx"
+            $localPath = "$localDestination\$remoteHost"
+
+            New-Item -ItemType Directory -Path $localPath -Force | Out-Null
+
+            Write-Host "  Copying $category.evtx from $remoteHost..." -ForegroundColor Cyan
+            Copy-Item -Path $remotePath -Destination $localPath
+            Write-Host "  Done." -ForegroundColor Green
+        }
+    } else {
+        Write-Host "$remoteHost is unreachable, skipping." -ForegroundColor Red
+    }
+}
+```
 
 Obviously some complexity and lots of possibilities!!!
 ***
