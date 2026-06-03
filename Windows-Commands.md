@@ -484,10 +484,10 @@ get-filehash -algorithm sha256 c:\path\to\your\suspicious\file\random-name.ps1
 ```
 Combine the next three commands to search “writable” dirs for a specific user (change “bsmith” to your target user), to populate the $directories variable, then to search those directories for “.ps1” and “.exe” files created in the last “1” days (change ‘.adddays(-N)’ as needed):
 ```
-Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}
+Get-ChildItem -Directory -Recurse -Depth 1 -Force C:\ -ErrorAction SilentlyContinue | Where-Object { (Get-Acl $_.FullName -ErrorAction SilentlyContinue).Access | Where-Object { (($_.IdentityReference -eq 'nt authority\authenticated users') -or ($_.IdentityReference -eq 'builtin\users') -or ($_.IdentityReference -eq "$env:computername\Users")) -and (($_.FileSystemRights -match 'FullControl') -or ($_.FileSystemRights -match 'Modify') -or ($_.FileSystemRights -match 'Write')) } }
 ```
 ```
-$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}
+$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force C:\ -ErrorAction SilentlyContinue | Where-Object { (Get-Acl $_.FullName -ErrorAction SilentlyContinue).Access | Where-Object { (($_.IdentityReference -eq 'nt authority\authenticated users') -or ($_.IdentityReference -eq 'builtin\users') -or ($_.IdentityReference -eq "$env:computername\Users")) -and (($_.FileSystemRights -match 'FullControl') -or ($_.FileSystemRights -match 'Modify') -or ($_.FileSystemRights -match 'Write')) } }
 ```
 Now, we’ll search those directories for “exe” files and “ps1” files created in the last day:
 ``` 
@@ -495,7 +495,7 @@ Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1","*.
 ```  
 Combine the next five commands to populate the $directories variable with all “writable” dirs for a specific user (“bsmith”), search for all “.ps1” files in those directories, populate a list (txt file) with the full paths and filenames, review the list for accuracy, then delete those files, and finally confirm they are gone:
 ```
-$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force  C:\ -ErrorAction SilentlyContinue | where {(get-acl $_.fullname).access | where {($_.identityreference -eq "$env:computername\bsmith") -or ($_.identityreference -eq 'nt authority\authenticated users') -or ($_.identityreference -eq 'builtin\users') -or ($_.identityreference -eq "$env:computername\Users") -and ($_.filesystemrights -eq 'FullControl') -or ($_.filesystemrights -eq 'Modify') -or ($_.filesystemrights -eq 'Write')}}
+$directories= Get-ChildItem -Directory -Recurse -Depth 1 -Force C:\ -ErrorAction SilentlyContinue | Where-Object { (Get-Acl $_.FullName -ErrorAction SilentlyContinue).Access | Where-Object { (($_.IdentityReference -eq 'nt authority\authenticated users') -or ($_.IdentityReference -eq 'builtin\users') -or ($_.IdentityReference -eq "$env:computername\Users")) -and (($_.FileSystemRights -match 'FullControl') -or ($_.FileSystemRights -match 'Modify') -or ($_.FileSystemRights -match 'Write')) } }
 ```
 ```
 (Get-ChildItem -path $directories.fullname -recurse -force -include @("*.ps1") -ErrorAction SilentlyContinue | where {$_.Attributes -NotMatch "ReparsePoint" -and $_.Attributes -notmatch "System" -and $_.Attributes -notmatch "Hidden"} | where {$_.creationtime -ge (get-date).adddays(-1)}).fullname | out-file files-to-delete.txt
