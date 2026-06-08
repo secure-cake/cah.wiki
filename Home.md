@@ -18,7 +18,9 @@ Target VM (OVA)<br />
 [Windows Commands - Wiki](https://github.com/secure-cake/cah/wiki/Windows-Commands)<br />
 
 ### Elastic Agent Install Script
-### Elastic Agent Deployment (NOTE: Ask instructor for the last digits of the Token)
+### Elastic Agent Deployment 
+
+NOTE: Ask instructor for the last digits of the Token
 ```
 $ProgressPreference = 'SilentlyContinue'
 Invoke-WebRequest -Uri https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-9.3.3+build202604082258-windows-x86_64.zip -OutFile elastic-agent-9.3.3+build202604082258-windows-x86_64.zip 
