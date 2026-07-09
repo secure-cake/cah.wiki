@@ -20,12 +20,10 @@ Target VM (OVA)<br />
 ### Elastic Agent Install Script
 ### Elastic Agent Deployment 
 
-NOTE: Ask instructor for the last digits of the Token
 ```
 $ProgressPreference = 'SilentlyContinue'
-Invoke-WebRequest -Uri https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-9.3.5-windows-x86_64.zip -OutFile elastic-agent-9.3.5-windows-x86_64.zip 
-Expand-Archive .\elastic-agent-9.3.5-windows-x86_64.zip -DestinationPath .
-cd elastic-agent-9.3.5-windows-x86_64
-.\elastic-agent.exe install --url=https://a9d10a058323477eb93caf2446a4a815.fleet.us-central1.gcp.cloud.es.io:443 --enrollment-token=aVF4aVBKNEJuV2h4Q2lZWl9lVlk6aXRaZ1R6QjZPMHlSY2lZWWljUFNa
+Invoke-WebRequest -Uri https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-9.4.3-windows-x86_64.zip -OutFile elastic-agent-9.4.3-windows-x86_64.zip 
+Expand-Archive .\elastic-agent-9.4.3-windows-x86_64.zip -DestinationPath .cd elastic-agent-9.4.3-windows-x86_64
+.\elastic-agent.exe install --url=https://d75be3481cd44210a33430fac771bed0.fleet.us-east4.gcp.elastic-cloud.com:443 --enrollment-token=cnljb1I1OEI1MHh0c25sdXh2UGc6dDZ6N3Y3NG1nZGJKdkpydnZPWTFVdw==
 
 ```
