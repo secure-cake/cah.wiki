@@ -23,7 +23,9 @@ Target VM (OVA)<br />
 ```
 $ProgressPreference = 'SilentlyContinue'
 Invoke-WebRequest -Uri https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-9.4.3-windows-x86_64.zip -OutFile elastic-agent-9.4.3-windows-x86_64.zip 
-Expand-Archive .\elastic-agent-9.4.3-windows-x86_64.zip -DestinationPath .cd elastic-agent-9.4.3-windows-x86_64
+Expand-Archive -path .\elastic-agent-9.4.3-windows-x86_64.zip -DestinationPath .
+cd elastic-agent-9.4.3-windows-x86_64
 .\elastic-agent.exe install --url=https://d75be3481cd44210a33430fac771bed0.fleet.us-east4.gcp.elastic-cloud.com:443 --enrollment-token=cnljb1I1OEI1MHh0c25sdXh2UGc6dDZ6N3Y3NG1nZGJKdkpydnZPWTFVdw==
+
 
 ```
