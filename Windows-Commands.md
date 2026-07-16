@@ -459,6 +459,10 @@ The above command gives us detailed output! We can simplify a bit, review output
 ```
 invoke-command -computername 192.168.68.53 -scriptblock {get-process -includeusername | where {$_.username -like "*bsmith*" -and $_.processname -eq "powershell"}}
 ```
+Since we know that "evil" often runs from an "AppData" directory, let's search for a specific user with running process commandline that contains "AppData":
+```
+invoke-command -ComputerName 192.168.1.x -scriptblock {get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where {($_.username -like '*bsmith') -and ($_.commandline -like '*appdata*')}}
+```
 If the output looks good (or actually "evil!"), kill 'em: 
 ```
 invoke-command -computername 192.168.68.53 -scriptblock {get-process -includeusername | where {$_.username -like "*bsmith*" -and $_.processname -eq "powershell"} | stop-process -force}
