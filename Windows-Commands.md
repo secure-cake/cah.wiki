@@ -647,6 +647,23 @@ Invoke-Command -ComputerName dc1.domain.local -ScriptBlock {
         @{n='ClientIP';e={$_.Properties[9].Value}}
 }
 ```
+What if you find a "sus" IP and want to see if there was logon activity (4624 = successful login; adjust event as desired) on a remote system (change the IP and Domain):
+```
+Invoke-Command -ComputerName app1.domain.local -ScriptBlock {
+    $XPath = "*[System[(EventID=4624)]] and *[EventData[Data[@Name='IpAddress']='10.10.101.89']]"
+
+    Get-WinEvent -LogName Security -FilterXPath $XPath | ForEach-Object {
+    $xml = [xml]$_.ToXml()
+    [PSCustomObject]@{
+        TimeCreated = $_.TimeCreated
+        Account     = ($xml.Event.EventData.Data | Where-Object Name -eq 'TargetUserName').'#text'
+        LogonType   = ($xml.Event.EventData.Data | Where-Object Name -eq 'LogonType').'#text'
+        SourceIP    = ($xml.Event.EventData.Data | Where-Object Name -eq 'IpAddress').'#text'
+        Workstation = ($xml.Event.EventData.Data | Where-Object Name -eq 'WorkstationName').'#text'
+    }
+  }
+}
+```
 Obviously some complexity and lots of possibilities!!!
 ***
 ## WORK-IN-PROGRESS - Stay Tuned!
