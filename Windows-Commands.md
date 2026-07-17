@@ -636,7 +636,17 @@ foreach ($remoteHost in $remoteHosts) {
     }
 }
 ```
-
+What if we want to enumerate potential Kerberoasting Events on a DC? The following command searches for the "Session Key Encryption Type" of RC4 (0x17), which represents the client (ticket requestor) advertising RC4 encryption (not necessarily "evil" but definitely "sus")...change the DC/domain: 
+```
+Invoke-Command -ComputerName dc1.domain.local -ScriptBlock {
+    $XPath = "*[System[(EventID=4769)]] and *[EventData[Data[@Name='SessionKeyEncryptionType']='0x17']]"
+    Get-WinEvent -LogName Security -FilterXPath $XPath |
+      Select-Object TimeCreated,
+        @{n='Account';e={$_.Properties[0].Value}},
+        @{n='Service';e={$_.Properties[2].Value}},
+        @{n='ClientIP';e={$_.Properties[9].Value}}
+}
+```
 Obviously some complexity and lots of possibilities!!!
 ***
 ## WORK-IN-PROGRESS - Stay Tuned!
