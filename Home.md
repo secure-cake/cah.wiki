@@ -18,11 +18,11 @@ Target VM (OVA)<br />
 [Windows Commands - Wiki](https://github.com/secure-cake/cah/wiki/Windows-Commands)<br />
 Misc Links: <br />
 [Outgoing Port Tester](https://portquiz.net)<br />
-[Shodan](https://shodan.io)<br />
-[Leakix](https://leakix.net)<br />
-[Censys](https://search.censys.io)<br />
-[Browserling](https://browserling.com)<br />
-[Overthewire - Learn Linux](https://overthewire.og)
+[Shodan - OSINT](https://shodan.io)<br />
+[Leakix - OSINT](https://leakix.net)<br />
+[Censys - OSINT](https://search.censys.io)<br />
+[Browserling - Virtual Browser](https://browserling.com)<br />
+[Overthewire - Learn Linux](https://overthewire.org)
 
 ### Elastic Agent Install Script
 ### Elastic Agent Deployment 
