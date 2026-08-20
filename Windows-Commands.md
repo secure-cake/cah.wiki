@@ -451,9 +451,7 @@ get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getow
 ```
 Run the last command against a REMOTE system to see all running processes for a specific User:
 ```
-invoke-command -computername 192.168.x.x -scriptblock {get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'
-Combine the next three commands to find processes for a specific user (“bsmith”), stop them, then confirm they are no longer running: <br />
-`get-process -includeusername | where username -like “*bsmith”}
+invoke-command -computername 192.168.x.x -scriptblock {get-wmiobject win32_process | select name,@{Name="Username";expression={$_.getowner().Domain+"\"+$_.GetOwner().User}},executablepath,processid,parentprocessid,commandline | where username -like '*bsmith'}
 ```
 The above command gives us detailed output! We can simplify a bit, review output for a user and specific processname, then "kill" them! Let's find "bsmith" PowerShell processes:
 ```
