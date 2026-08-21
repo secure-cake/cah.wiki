@@ -642,7 +642,7 @@ Invoke-Command -ComputerName dc1.domain.local -ScriptBlock {
       Select-Object TimeCreated,
         @{n='Account';e={$_.Properties[0].Value}},
         @{n='Service';e={$_.Properties[2].Value}},
-        @{n='ClientIP';e={$_.Properties[9].Value}}
+        @{n='ClientIP';e={$_.Properties[6].Value}}
 }
 ```
 What if you find a "sus" IP and want to see if there was logon activity (4624 = successful login; adjust event as desired) on a remote system (change the IP and Domain):
